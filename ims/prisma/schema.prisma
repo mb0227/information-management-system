@@ -1,0 +1,149 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       Int      @id @default(autoincrement())
+  email    String   @unique
+  password String
+  role     String
+
+  student  Student?
+  teacher  Teacher?
+  parent   Parent?
+}
+
+model Student {
+  id             Int      @id @default(autoincrement())
+  user           User     @relation(fields: [userId], references: [id])
+  userId         Int      @unique
+  name           String
+  contactInfo    String
+  enrollmentStatus String
+  parent         Parent   @relation(fields: [parentId], references: [id])
+  parentId       Int
+
+  enrollments    Enrollment[]
+  submissions    Submission[]
+  grades         Grade[]
+  attendance     Attendance[]
+}
+
+model Teacher {
+  id           Int      @id @default(autoincrement())
+  user         User     @relation(fields: [userId], references: [id])
+  userId       Int      @unique
+  name         String
+  contactInfo  String
+
+  classes      Class[]
+}
+
+model Parent {
+  id           Int      @id @default(autoincrement())
+  user         User     @relation(fields: [userId], references: [id])
+  userId       Int      @unique
+  name         String
+  contactInfo  String
+
+  students     Student[]
+}
+
+model Class {
+  id         Int      @id @default(autoincrement())
+  name       String
+  teacher    Teacher  @relation(fields: [teacherId], references: [id])
+  teacherId  Int
+  room       String
+  schedule   Schedule @relation(fields: [scheduleId], references: [id])
+  scheduleId Int
+
+  enrollments Enrollment[]
+  assignments Assignment[]
+  attendance  Attendance[]
+}
+
+model Schedule {
+  id        Int    @id @default(autoincrement())
+  term      String
+  weekday   String
+  startTime String // use String for time, or DateTime if you want full date+time
+  endTime   String
+  classes   Class[]
+}
+
+model Enrollment {
+  id        Int      @id @default(autoincrement())
+  student   Student  @relation(fields: [studentId], references: [id])
+  studentId Int
+  class     Class    @relation(fields: [classId], references: [id])
+  classId   Int
+}
+
+model Assignment {
+  id          Int      @id @default(autoincrement())
+  class       Class    @relation(fields: [classId], references: [id])
+  classId     Int
+  title       String
+  description String
+  dueDate     DateTime
+  resourceUrl String?
+
+  submissions Submission[]
+  grades      Grade[]
+}
+
+model Submission {
+  id           Int      @id @default(autoincrement())
+  assignment   Assignment @relation(fields: [assignmentId], references: [id])
+  assignmentId Int
+  student      Student   @relation(fields: [studentId], references: [id])
+  studentId    Int
+  submittedAt  DateTime
+  fileUrl      String?
+}
+
+model Grade {
+  id           Int      @id @default(autoincrement())
+  student      Student   @relation(fields: [studentId], references: [id])
+  studentId    Int
+  assignment   Assignment @relation(fields: [assignmentId], references: [id])
+  assignmentId Int
+  value        String
+  gradedAt     DateTime
+}
+
+model Attendance {
+  id        Int      @id @default(autoincrement())
+  student   Student  @relation(fields: [studentId], references: [id])
+  studentId Int
+  class     Class    @relation(fields: [classId], references: [id])
+  classId   Int
+  date      DateTime
+  status    String // "Present", "Absent", "Excused"
+}
+
+model Announcement {
+  id         Int      @id @default(autoincrement())
+  title      String
+  body       String
+  createdBy  Int
+  createdAt  DateTime @default(now())
+  targetRole String // "All", "Teacher", "Student", "Parent"
+}
+
+model Message {
+  id        Int      @id @default(autoincrement())
+  sender    User     @relation("MessageSender", fields: [senderId], references: [id])
+  senderId  Int
+  receiver  User     @relation("MessageReceiver", fields: [receiverId], references: [id])
+  receiverId Int
+  subject   String
+  body      String
+  sentAt    DateTime @default(now())
+}
