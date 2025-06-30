@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { hashPassword, generateToken } from '@/lib/prisma';
+import { hashPassword, generateToken } from '@/lib/auth';
 
 export async function POST(request) {
   try {
