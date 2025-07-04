@@ -4,6 +4,15 @@ import { hashPassword, generateToken } from '@/lib/auth';
 
 export async function POST(request) {
   try {
+    const url = new URL(request.url);
+    const tokenFromQuery = url.searchParams.get('adminToken');
+    if (tokenFromQuery !== process.env.NEXT_PUBLIC_ADMIN_TOKEN) {
+      return NextResponse.json(
+        { error: 'Unauthorized: invalid admin token' },
+        { status: 401 }
+      );
+    }
+
     const { email, password } = await request.json();
 
     if (!email || !password) {
@@ -30,14 +39,14 @@ export async function POST(request) {
       data: {
         email,
         password: hashedPassword,
-        role: 'admin' 
+        role: 'admin'
       }
     });
 
     const token = generateToken(user.id, user.email, user.role);
 
     const response = NextResponse.json(
-      { 
+      {
         message: 'Registration successful',
         user: {
           id: user.id,

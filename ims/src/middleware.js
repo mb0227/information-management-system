@@ -4,7 +4,7 @@ import { verifyToken } from '@/lib/auth';
 export async function middleware(request) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get('token')?.value;
-  const isProtectedRoute = pathname.startsWith('/dashboard');
+  const isProtectedRoute = pathname.startsWith('/admin-home');
   const isAuthRoute = pathname === '/' || pathname === '/register';
 
   if (isProtectedRoute) {
@@ -35,7 +35,7 @@ export async function middleware(request) {
   if (isAuthRoute && token) {
     const decoded = await verifyToken(token);
     if (decoded) {
-      return NextResponse.redirect(new URL('/dashboard', request.url));
+      return NextResponse.redirect(new URL('/admin-home', request.url));
     }
   }
 
@@ -45,13 +45,6 @@ export async function middleware(request) {
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - api (API routes)
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     */
     '/((?!api|_next/static|_next/image|favicon.ico).*)',
   ],
 };

@@ -24,32 +24,34 @@ export default function LoginPage() {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
+  e.preventDefault();
+  setLoading(true);
+  setError('');
 
-    try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(formData)
-      });
+  try {
+    const response = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(formData),
+      credentials: 'include'
+    });
 
-      const data = await response.json();
+    const data = await response.json();
 
-      if (response.ok) {
-        window.location.href = '/dashboard';
-      } else {
-        setError(data.error || 'Login failed');
-      }
-    } catch (error) {
-      setError('Network error. Please try again.');
-    } finally {
-      setLoading(false);
+    if (response.ok) {
+      // Option 1: Reload the whole page, so browser sends new cookie on next request
+      // window.location.reload();
+      // Option 2: Or, after a short delay, redirect
+      window.location.href = '/admin-home';
+    } else {
+      setError(data.error || 'Login failed');
     }
-  };
+  } catch (error) {
+    setError('Network error. Please try again.');
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-900 via-teal-900 to-cyan-800 relative overflow-hidden">
@@ -72,7 +74,7 @@ export default function LoginPage() {
                 Welcome Back
               </h1>
               <p className="text-white/70">
-                Sign in to your admin dashboard
+                Sign in to your account
               </p>
             </div>
 

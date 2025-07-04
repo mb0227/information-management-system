@@ -30,7 +30,6 @@ export default function RegisterPage() {
     setLoading(true);
     setError('');
 
-    // Validate passwords match
     if (formData.password !== formData.confirmPassword) {
       setError('Passwords do not match');
       setLoading(false);
@@ -38,7 +37,7 @@ export default function RegisterPage() {
     }
 
     try {
-      const response = await fetch('/api/auth/register', {
+      const response = await fetch(`/api/auth/register?adminToken=${process.env.NEXT_PUBLIC_ADMIN_TOKEN}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -52,8 +51,7 @@ export default function RegisterPage() {
       const data = await response.json();
 
       if (response.ok) {
-        // Force a hard refresh to ensure middleware runs
-        window.location.href = '/dashboard';
+        window.location.href = '/';
       } else {
         setError(data.error || 'Registration failed');
       }
@@ -162,9 +160,8 @@ export default function RegisterPage() {
                       {[...Array(5)].map((_, i) => (
                         <div
                           key={i}
-                          className={`h-2 flex-1 rounded-full transition-all duration-300 ${
-                            i < strength ? strengthColors[strength - 1] : 'bg-white/20'
-                          }`}
+                          className={`h-2 flex-1 rounded-full transition-all duration-300 ${i < strength ? strengthColors[strength - 1] : 'bg-white/20'
+                            }`}
                         />
                       ))}
                     </div>
@@ -230,8 +227,8 @@ export default function RegisterPage() {
               <div className="text-center pt-4">
                 <p className="text-white/70">
                   Already have an account?{' '}
-                  <Link 
-                    href="/" 
+                  <Link
+                    href="/"
                     className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors underline decoration-emerald-400/30 hover:decoration-emerald-300"
                   >
                     Sign in here
@@ -243,4 +240,5 @@ export default function RegisterPage() {
         </div>
       </div>
     </div>
-  )};
+  )
+};
