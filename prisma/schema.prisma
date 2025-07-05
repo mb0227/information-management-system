@@ -20,7 +20,7 @@ model User {
 
 model Student {
   id             Int      @id @default(autoincrement())
-  user           User     @relation(fields: [userId], references: [id])
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId         Int      @unique
   name           String
   contactInfo    String
@@ -36,7 +36,7 @@ model Student {
 
 model Teacher {
   id           Int      @id @default(autoincrement())
-  user         User     @relation(fields: [userId], references: [id])
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId       Int      @unique
   name         String
   contactInfo  String
@@ -135,15 +135,4 @@ model Announcement {
   createdBy  Int
   createdAt  DateTime @default(now())
   targetRole String // "All", "Teacher", "Student", "Parent"
-}
-
-model Message {
-  id        Int      @id @default(autoincrement())
-  sender    User     @relation("MessageSender", fields: [senderId], references: [id])
-  senderId  Int
-  receiver  User     @relation("MessageReceiver", fields: [receiverId], references: [id])
-  receiverId Int
-  subject   String
-  body      String
-  sentAt    DateTime @default(now())
 }
