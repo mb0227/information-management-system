@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import {
   UsersIcon,
@@ -13,7 +13,8 @@ import {
   Cog6ToothIcon,
   Bars3Icon,
   XMarkIcon,
-  HomeIcon
+  HomeIcon,
+  ArrowLeftOnRectangleIcon,
 } from '@heroicons/react/24/outline';
 
 const navItems = [
@@ -29,7 +30,15 @@ const navItems = [
 
 export default function AdminSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+
+  // Log out handler
+  const handleLogout = async (e) => {
+    e.preventDefault();
+    await fetch('/api/auth/logout', { method: 'POST' });
+    router.push('/');
+  };
 
   return (
     <>
@@ -87,6 +96,15 @@ export default function AdminSidebar() {
                 </Link>
               </li>
             ))}
+            <li>
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-3 px-4 py-2 rounded-lg font-medium text-gray-700 hover:bg-indigo-50 w-full transition-colors mt-6"
+              >
+                <ArrowLeftOnRectangleIcon className="h-5 w-5" />
+                Log Out
+              </button>
+            </li>
           </ul>
         </nav>
       </aside>

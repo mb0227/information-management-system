@@ -24,34 +24,37 @@ export default function LoginPage() {
   };
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
-  setLoading(true);
-  setError('');
+    e.preventDefault();
+    setLoading(true);
+    setError('');
 
-  try {
-    const response = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(formData),
-      credentials: 'include'
-    });
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+        credentials: 'include'
+      });
 
-    const data = await response.json();
+      const data = await response.json();
 
-    if (response.ok) {
-      // Option 1: Reload the whole page, so browser sends new cookie on next request
-      // window.location.reload();
-      // Option 2: Or, after a short delay, redirect
-      window.location.href = '/admin-home';
-    } else {
-      setError(data.error || 'Login failed');
+      if (response.ok) {
+        if (data.user.role === 'Admin') {
+          window.location.href = '/admin-home';
+        } else if (data.user.role === 'Teacher') {
+          window.location.href = '/teacher-home'; 
+        } else if (data.user.role === 'Student') {
+          window.location.href = '/student-home'; 
+        }
+      } else {
+        setError(data.error || 'Login failed');
+      }
+    } catch (error) {
+      setError('Network error. Please try again.');
+    } finally {
+      setLoading(false);
     }
-  } catch (error) {
-    setError('Network error. Please try again.');
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-900 via-teal-900 to-cyan-800 relative overflow-hidden">
@@ -142,8 +145,8 @@ export default function LoginPage() {
               <div className="text-center pt-4">
                 <p className="text-white/70">
                   Don't have an account?{' '}
-                  <Link 
-                    href="/register" 
+                  <Link
+                    href="/register"
                     className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors underline decoration-emerald-400/30 hover:decoration-emerald-300"
                   >
                     Create one here

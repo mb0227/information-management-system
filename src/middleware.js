@@ -1,23 +1,37 @@
 import { NextResponse } from 'next/server';
 import { verifyToken } from '@/lib/auth';
 
+const ROLE_PATHS = [
+  { role: 'Admin', match: (pathname) => pathname.startsWith('/admin-home') },
+  { role: 'Teacher', match: (pathname) => pathname.startsWith('/teacher-home') },
+  { role: 'Student', match: (pathname) => pathname.startsWith('/student-home') },
+];
+
 export async function middleware(request) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get('token')?.value;
-  const isProtectedRoute = pathname.startsWith('/admin-home');
   const isAuthRoute = pathname === '/' || pathname === '/register';
 
-  if (isProtectedRoute) {
-    if (!token) {
-      return NextResponse.redirect(new URL('/', request.url));
-    }
+  const matched = ROLE_PATHS.find(rp => rp.match(pathname));
+
+  if (matched) {
+    if (!token) return NextResponse.redirect(new URL('/', request.url));
 
     const decoded = await verifyToken(token);
 
     if (!decoded) {
-      const response = NextResponse.redirect(new URL('/', request.url));
-      response.cookies.delete('token');
-      return response;
+      return NextResponse.redirect(new URL('/', request.url));
+    }
+
+    const isWrongRole = decoded.role.toLowerCase() !== matched.role.toLowerCase();
+
+    if (isWrongRole) {
+      let redirectTo = '/';
+      if (decoded.role === 'Admin') redirectTo = '/admin-home';
+      else if (decoded.role === 'Teacher') redirectTo = '/teacher-home';
+      else if (decoded.role === 'Student') redirectTo = '/student-home';
+
+      return NextResponse.redirect(new URL(redirectTo, request.url));
     }
 
     const requestHeaders = new Headers(request.headers);
@@ -25,17 +39,17 @@ export async function middleware(request) {
     requestHeaders.set('x-user-email', decoded.email);
     requestHeaders.set('x-user-role', decoded.role);
 
-    return NextResponse.next({
-      request: {
-        headers: requestHeaders,
-      },
-    });
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
   if (isAuthRoute && token) {
     const decoded = await verifyToken(token);
     if (decoded) {
-      return NextResponse.redirect(new URL('/admin-home', request.url));
+      let dest = '/';
+      if (decoded.role === 'Admin') dest = '/admin-home';
+      else if (decoded.role === 'Teacher') dest = '/teacher-home';
+      else if (decoded.role === 'Student') dest = '/student-home';
+      return NextResponse.redirect(new URL(dest, request.url));
     }
   }
 

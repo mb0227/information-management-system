@@ -25,8 +25,8 @@ model Student {
   name           String
   contactInfo    String
   enrollmentStatus String
-  parent         Parent   @relation(fields: [parentId], references: [id])
-  parentId       Int
+  parent         Parent?   @relation(fields: [parentId], references: [id])
+  parentId       Int?
 
   enrollments    Enrollment[]
   submissions    Submission[]
