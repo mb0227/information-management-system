@@ -72,7 +72,7 @@ model Schedule {
   id        Int    @id @default(autoincrement())
   term      String
   weekday   String
-  startTime String // use String for time, or DateTime if you want full date+time
+  startTime String 
   endTime   String
   classes   Class[]
 }

@@ -39,12 +39,14 @@ export default function LoginPage() {
       const data = await response.json();
 
       if (response.ok) {
-        if (data.user.role === 'Admin') {
+        if (data.user.role.toLower() === 'admin') {
           window.location.href = '/admin-home';
-        } else if (data.user.role === 'Teacher') {
+        } else if (data.user.role.toLower() === 'teacher') {
           window.location.href = '/teacher-home'; 
-        } else if (data.user.role === 'Student') {
+        } else if (data.user.role.toLower() === 'student') {
           window.location.href = '/student-home'; 
+        } else if(data.user.role.toLower() === "parent") {
+          window.location.href = '/parent-home'
         }
       } else {
         setError(data.error || 'Login failed');
