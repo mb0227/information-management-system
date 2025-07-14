@@ -43,7 +43,6 @@ export async function POST(request) {
 
     return NextResponse.json({ teacher, user });
   } catch (error) {
-    console.error(error);
     return NextResponse.json({ error: 'Failed to create teacher' }, { status: 500 });
   }
 }

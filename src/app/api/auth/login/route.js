@@ -54,8 +54,6 @@ export async function POST(request) {
       path: '/' 
     });
 
-    console.log(response)
-    console.log('User logged in:', user.email);
     return response;
   } catch (error) {
     console.error('Login error:', error);

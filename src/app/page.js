@@ -32,20 +32,19 @@ export default function LoginPage() {
       const response = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-        credentials: 'include'
+        body: JSON.stringify(formData)
       });
 
       const data = await response.json();
 
       if (response.ok) {
-        if (data.user.role.toLower() === 'admin') {
+        if (data.user.role.toLowerCase() === 'admin') {
           window.location.href = '/admin-home';
-        } else if (data.user.role.toLower() === 'teacher') {
+        } else if (data.user.role.toLowerCase() === 'teacher') {
           window.location.href = '/teacher-home'; 
-        } else if (data.user.role.toLower() === 'student') {
+        } else if (data.user.role.toLowerCase() === 'student') {
           window.location.href = '/student-home'; 
-        } else if(data.user.role.toLower() === "parent") {
+        } else if(data.user.role.toLowerCase() === "parent") {
           window.location.href = '/parent-home'
         }
       } else {

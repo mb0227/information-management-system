@@ -13,7 +13,8 @@ import {
   UserGroupIcon,              
   Bars3Icon,                  
   XMarkIcon,                  
-  HomeIcon,                   
+  HomeIcon,           
+  AcademicCapIcon,        
   ArrowLeftOnRectangleIcon,   
 } from '@heroicons/react/24/outline';
 
@@ -42,7 +43,6 @@ export default function TeacherSidebar() {
 
   return (
     <>
-      {/* Mobile menu button */}
       <button
         className="md:hidden fixed top-4 left-4 z-40 bg-white rounded-lg p-2 shadow-md border border-gray-200"
         onClick={() => setOpen(true)}
@@ -67,13 +67,14 @@ export default function TeacherSidebar() {
           </button>
         </div>
 
-        {/* Header */}
-        <div className="px-6 py-6 border-b border-gray-200 flex items-center">
-          <DocumentChartBarIcon className="h-8 w-8 text-indigo-600 mr-2" />
-          <h2 className="text-xl font-bold text-indigo-700 tracking-tight">
-            Information Management System
-          </h2>
-        </div>
+        <Link href="/teacher-home">
+          <div className="px-6 py-6 border-b border-gray-200 flex items-center cursor-pointer">
+            <AcademicCapIcon className="h-8 w-8 text-indigo-600 mr-2" />
+            <h2 className="text-xl font-bold text-indigo-700 tracking-tight">
+              Information Management System
+            </h2>
+          </div>
+        </Link>
 
         <nav className="flex-1 px-4 py-6">
           <ul className="space-y-2">
@@ -109,7 +110,6 @@ export default function TeacherSidebar() {
         </nav>
       </aside>
 
-      {/* Overlay for mobile */}
       {open && (
         <div
           className="fixed inset-0 bg-black/30 z-20 md:hidden"

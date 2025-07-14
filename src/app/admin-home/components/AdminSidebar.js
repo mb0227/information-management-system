@@ -68,12 +68,15 @@ export default function AdminSidebar() {
         </div>
 
         {/* Header */}
-        <div className="px-6 py-6 border-b border-gray-200 flex items-center">
-          <DocumentChartBarIcon className="h-8 w-8 text-indigo-600 mr-2" />
-          <h2 className="text-xl font-bold text-indigo-700 tracking-tight">
-            Information Management System
-          </h2>
-        </div>
+        
+        <Link href="/admin-home">
+          <div className="px-6 py-6 border-b border-gray-200 flex items-center cursor-pointer">
+            <AcademicCapIcon className="h-8 w-8 text-indigo-600 mr-2" />
+            <h2 className="text-xl font-bold text-indigo-700 tracking-tight">
+              Information Management System
+            </h2>
+          </div>
+        </Link>
 
         <nav className="flex-1 px-4 py-6">
           <ul className="space-y-2">
