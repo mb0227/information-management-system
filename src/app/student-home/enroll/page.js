@@ -6,13 +6,13 @@ export default function EnrollCoursePage() {
   const [studentId, setStudentId] = useState(null);
   const [enrollments, setEnrollments] = useState([]);
   const [classes, setClasses] = useState([]);
+  const [attendanceStats, setAttendanceStats] = useState({});
   const [enrolling, setEnrolling] = useState(false);
   const [unenrolling, setUnenrolling] = useState(null);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [search, setSearch] = useState('');
 
-  // Fetch studentId from /api/auth/me -> /api/students/user/[userId]
   useEffect(() => {
     async function fetchData() {
       try {
@@ -33,6 +33,18 @@ export default function EnrollCoursePage() {
         const resClasses = await fetch('/api/classes');
         const classData = await resClasses.json();
         setClasses(classData.classes || []);
+
+        // Get attendance stats
+        const resAtt = await fetch(`/api/students/${studentData.student.id}/class-attendance`);
+        const attData = await resAtt.json();
+        // Map of classId -> stats
+        const attMap = {};
+        if (attData.attendance) {
+          attData.attendance.forEach(a => {
+            attMap[a.classId] = a;
+          });
+        }
+        setAttendanceStats(attMap);
       } catch (e) {
         setError('Failed to load data');
       }
@@ -46,15 +58,22 @@ export default function EnrollCoursePage() {
     setUnenrolling(enrollmentId);
     setError('');
     setSuccess('');
-    const res = await fetch(`/api/enrollments/${enrollmentId}`, {
-      method: 'DELETE'
-    });
+    const res = await fetch(`/api/enrollments/${enrollmentId}`, { method: 'DELETE' });
     if (res.ok) {
       setSuccess('Unenrolled successfully!');
-      // Refetch enrollments
+      // Refetch enrollments & attendance
       const resEnroll = await fetch(`/api/students/${studentId}/enrollments`);
       const enrollData = await resEnroll.json();
       setEnrollments(enrollData.enrollments || []);
+      const resAtt = await fetch(`/api/students/${studentId}/class-attendance`);
+      const attData = await resAtt.json();
+      const attMap = {};
+      if (attData.attendance) {
+        attData.attendance.forEach(a => {
+          attMap[a.classId] = a;
+        });
+      }
+      setAttendanceStats(attMap);
     } else {
       const d = await res.json();
       setError(d.error || 'Failed to unenroll');
@@ -69,7 +88,7 @@ export default function EnrollCoursePage() {
   ).filter(
     c => {
       if (!search) return true;
-      const searchString = `${c.name} ${c.teacher?.name} ${c.teacher?.user?.email} ${c.room} ${c.schedule?.term} ${c.schedule?.weekday}`.toLowerCase();
+      const searchString = `${c.name} ${c.teacher?.name} ${c.room} ${c.schedule?.term} ${c.schedule?.weekday}`.toLowerCase();
       return searchString.includes(search.toLowerCase());
     }
   );
@@ -86,10 +105,19 @@ export default function EnrollCoursePage() {
     });
     if (res.ok) {
       setSuccess('Enrolled successfully!');
-      // Refetch enrollments
+      // Refetch enrollments & attendance
       const resEnroll = await fetch(`/api/students/${studentId}/enrollments`);
       const enrollData = await resEnroll.json();
       setEnrollments(enrollData.enrollments || []);
+      const resAtt = await fetch(`/api/students/${studentId}/class-attendance`);
+      const attData = await resAtt.json();
+      const attMap = {};
+      if (attData.attendance) {
+        attData.attendance.forEach(a => {
+          attMap[a.classId] = a;
+        });
+      }
+      setAttendanceStats(attMap);
     } else {
       const d = await res.json();
       setError(d.error || 'Failed to enroll');
@@ -121,24 +149,40 @@ export default function EnrollCoursePage() {
                 <th className="p-3 text-left">Teacher</th>
                 <th className="p-3 text-left">Room</th>
                 <th className="p-3 text-left">Schedule</th>
+                <th className="p-3 text-left">Attendance Marked</th>
+                <th className="p-3 text-left">Your Presents</th>
                 <th className="p-3 text-left"></th>
               </tr>
             </thead>
             <tbody>
               {enrollments.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="p-6 text-center text-gray-400">No enrollments yet.</td>
+                  <td colSpan={7} className="p-6 text-center text-gray-400">No enrollments yet.</td>
                 </tr>
               ) : (
                 enrollments.map(e => (
                   <tr key={e.id} className="border-b">
                     <td className="p-3">{e.class?.name}</td>
-                    <td className="p-3">{e.class?.teacher?.name} ({e.class?.teacher?.user?.email})</td>
+                    <td className="p-3">{e.class?.teacher?.name}</td>
                     <td className="p-3">{e.class?.room}</td>
                     <td className="p-3">
                       {e.class?.schedule
                         ? `${e.class.schedule.term} - ${e.class.schedule.weekday} ${e.class.schedule.startTime}-${e.class.schedule.endTime}`
                         : '-'}
+                    </td>
+                    <td className="p-3">
+                      <span className="inline-block px-2 py-1 rounded bg-blue-100 text-blue-800 font-semibold">
+                        {attendanceStats[e.classId]?.totalMarked ?? "-"}
+                      </span>
+                    </td>
+                    <td className="p-3">
+                      <span className={`inline-block px-2 py-1 rounded font-semibold ${
+                        attendanceStats[e.classId]?.studentPresent > 0
+                          ? "bg-green-100 text-green-800"
+                          : "bg-gray-100 text-gray-500"
+                      }`}>
+                        {attendanceStats[e.classId]?.studentPresent ?? "-"}
+                      </span>
                     </td>
                     <td className="p-3">
                       <button
@@ -184,7 +228,7 @@ export default function EnrollCoursePage() {
                 availableClasses.map(c => (
                   <tr key={c.id} className="border-b">
                     <td className="p-3">{c.name}</td>
-                    <td className="p-3">{c.teacher?.name} ({c.teacher?.user?.email})</td>
+                    <td className="p-3">{c.teacher?.name}</td>
                     <td className="p-3">{c.room}</td>
                     <td className="p-3">
                       {c.schedule

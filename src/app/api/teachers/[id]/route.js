@@ -39,8 +39,6 @@ export async function DELETE(_, { params }) {
   try {
     const teacher = await prisma.teacher.findUnique({ where: { id: Number(id) } });
     if (!teacher) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-
-    // Delete user (cascades to teacher)
     await prisma.user.delete({ where: { id: teacher.userId } });
     return NextResponse.json({ success: true });
   } catch (error) {

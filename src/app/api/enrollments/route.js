@@ -9,7 +9,6 @@ export async function POST(req) {
       return NextResponse.json({ error: 'studentId and classId required' }, { status: 400 });
     }
 
-    // Prevent duplicate
     const existing = await prisma.enrollment.findFirst({
       where: { studentId: Number(studentId), classId: Number(classId) }
     });

@@ -25,7 +25,6 @@ export default function TeacherClassRosterPage() {
         if (!teacherData?.teacher?.id) return setError('Teacher profile not found');
         setTeacherId(teacherData.teacher.id);
 
-        // Fetch classes for this teacher
         const resClasses = await fetch(`/api/teachers/${teacherData.teacher.id}/classes`);
         const classData = await resClasses.json();
         setClasses(classData.classes || []);

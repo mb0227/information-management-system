@@ -10,7 +10,6 @@ export default function TeacherSchedulePage() {
   useEffect(() => {
     async function fetchSchedule() {
       try {
-        // 1. Get the logged-in user (from your /api/auth/me)
         const resUser = await fetch('/api/auth/me');
         const userData = await resUser.json();
         if (!resUser.ok || !userData?.user?.id) {
@@ -24,7 +23,6 @@ export default function TeacherSchedulePage() {
           return;
         }
 
-        // 2. Get the teacher entity by userId
         const resTeacher = await fetch(`/api/teachers/user/${userData.user.id}`);
         const teacherData = await resTeacher.json();
         if (!resTeacher.ok || !teacherData?.teacher?.id) {
@@ -33,7 +31,6 @@ export default function TeacherSchedulePage() {
           return;
         }
 
-        // 3. Get classes/schedule for this teacher
         const resClasses = await fetch(`/api/teachers/${teacherData.teacher.id}/schedule`);
         const data = await resClasses.json();
         if (!resClasses.ok) {

@@ -9,9 +9,8 @@ export default function ManageParentsPage() {
   const [showAddParent, setShowAddParent] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const modalRef = useRef(null);
-  const inputRefs = useRef({}); // To track individual input refs per student
+  const inputRefs = useRef({});
 
-  // Fetch students and parents
   useEffect(() => {
     async function fetchAll() {
       const stuRes = await fetch('/api/students');

@@ -15,7 +15,6 @@ export async function middleware(request) {
   const isAuthRoute = pathname === '/' || pathname === '/register';
   const matchedRole = ROLE_PATHS.find((rp) => rp.match(pathname));
 
-  // ✅ Handle login/register redirect if already logged in
   if (isAuthRoute && token) {
     const decoded = await verifyToken(token);
     if (decoded) {
@@ -27,27 +26,22 @@ export async function middleware(request) {
     return NextResponse.next();
   }
 
-  // ✅ Role protected routes
   if (matchedRole) {
     if (!token) {
-      // No token at all → force login
       return NextResponse.redirect(new URL('/', request.url));
     }
 
     const decoded = await verifyToken(token);
 
     if (!decoded) {
-      // Token invalid → force login
       return NextResponse.redirect(new URL('/', request.url));
     }
 
     if (decoded.role.toLowerCase() !== matchedRole.role.toLowerCase()) {
-      // ✅ User trying to access another role's area → send them to THEIR home
       const redirectTo = getHomeForRole(decoded.role);
       return NextResponse.redirect(new URL(redirectTo, request.url));
     }
 
-    // ✅ Inject user info for internal use
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set('x-user-id', decoded.userId.toString());
     requestHeaders.set('x-user-email', decoded.email);
@@ -56,7 +50,6 @@ export async function middleware(request) {
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
-  // ✅ Other public/non-protected routes
   return NextResponse.next();
 }
 

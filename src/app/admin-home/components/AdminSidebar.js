@@ -33,7 +33,6 @@ export default function AdminSidebar() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
-  // Log out handler
   const handleLogout = async (e) => {
     e.preventDefault();
     await fetch('/api/auth/logout', { method: 'POST' });
@@ -42,7 +41,6 @@ export default function AdminSidebar() {
 
   return (
     <>
-      {/* Mobile overlay menu button */}
       <button
         className="md:hidden fixed top-4 left-4 z-40 bg-white rounded-lg p-2 shadow-md border border-gray-200"
         onClick={() => setOpen(true)}

@@ -125,7 +125,9 @@ model Attendance {
   class     Class    @relation(fields: [classId], references: [id])
   classId   Int
   date      DateTime
-  status    String // "Present", "Absent", "Excused"
+  status    String
+
+  @@unique([studentId, classId, date])
 }
 
 model Announcement {
