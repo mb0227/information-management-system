@@ -7,6 +7,7 @@ export async function GET() {
     const schedules = await prisma.schedule.findMany({ include: { classes: true } });
     return NextResponse.json({ schedules });
   } catch (error) {
+    console.error('Error fetching schedules:', error);
     return NextResponse.json({ error: 'Failed to fetch schedules' }, { status: 500 });
   }
 }
@@ -21,6 +22,7 @@ export async function POST(request) {
     const schedule = await prisma.schedule.create({ data: { term, weekday, startTime, endTime } });
     return NextResponse.json({ schedule });
   } catch (error) {
+    console.error('Error creating schedule:', error);
     return NextResponse.json({ error: 'Failed to create schedule' }, { status: 500 });
   }
 }

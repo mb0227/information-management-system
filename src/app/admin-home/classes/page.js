@@ -1,6 +1,7 @@
 'use client';
-import { useEffect, useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import ClassForm from '@/app/components/ClassForm';
+import EditClassModal from '@/app/components/EditClassModal';
 
 export default function ClassesPage() {
   const [classes, setClasses] = useState([]);
@@ -8,25 +9,29 @@ export default function ClassesPage() {
   const [schedules, setSchedules] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
+  const [editClass, setEditClass] = useState(null);
   const [successMsg, setSuccessMsg] = useState('');
   const [deletingId, setDeletingId] = useState(null);
   const modalRef = useRef(null);
 
+  // Fetch all data (classes, teachers, schedules)
+  async function fetchAll() {
+    setLoading(true);
+    const [clsRes, tchRes, schRes] = await Promise.all([
+      fetch('/api/classes'),
+      fetch('/api/teachers'),
+      fetch('/api/schedules')
+    ]);
+    const clsData = await clsRes.json();
+    const tchData = await tchRes.json();
+    const schData = await schRes.json();
+    setClasses(clsData.classes || []);
+    setTeachers(tchData.teachers || []);
+    setSchedules(schData.schedules || []);
+    setLoading(false);
+  }
+
   useEffect(() => {
-    async function fetchAll() {
-      const [clsRes, tchRes, schRes] = await Promise.all([
-        fetch('/api/classes'),
-        fetch('/api/teachers'),
-        fetch('/api/schedules')
-      ]);
-      const clsData = await clsRes.json();
-      const tchData = await tchRes.json();
-      const schData = await schRes.json();
-      setClasses(clsData.classes || []);
-      setTeachers(tchData.teachers || []);
-      setSchedules(schData.schedules || []);
-      setLoading(false);
-    }
     fetchAll();
   }, []);
 
@@ -39,11 +44,27 @@ export default function ClassesPage() {
     if (res.ok) {
       setShowAdd(false);
       setSuccessMsg('Class added!');
-      const data = await res.json();
-      setClasses(c => [...c, data.class]);
+      await fetchAll();
       setTimeout(() => setSuccessMsg(''), 1800);
     } else {
       setError((await res.json()).error || 'Failed to add');
+    }
+  }
+
+  async function updateClass(form, setError) {
+    if (!editClass) return;
+    const res = await fetch(`/api/classes/${editClass.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(form)
+    });
+    if (res.ok) {
+      setEditClass(null);
+      setSuccessMsg('Class updated!');
+      await fetchAll();
+      setTimeout(() => setSuccessMsg(''), 1800);
+    } else {
+      setError((await res.json()).error || 'Failed to update');
     }
   }
 
@@ -52,13 +73,16 @@ export default function ClassesPage() {
   }
 
   useEffect(() => {
-    if (!showAdd) return;
+    if (!showAdd && !editClass) return;
     function onKey(e) {
-      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Escape') {
+        if (showAdd) setShowAdd(false);
+        if (editClass) setEditClass(null);
+      }
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [showAdd]);
+  }, [showAdd, editClass]);
 
   // Delete class
   async function handleDelete(id) {
@@ -66,8 +90,8 @@ export default function ClassesPage() {
     setDeletingId(id);
     const res = await fetch(`/api/classes/${id}`, { method: 'DELETE' });
     if (res.ok) {
-      setClasses(classes => classes.filter(c => c.id !== id));
       setSuccessMsg('Class deleted!');
+      await fetchAll();
       setTimeout(() => setSuccessMsg(''), 1800);
     }
     setDeletingId(null);
@@ -109,7 +133,57 @@ export default function ClassesPage() {
               ×
             </button>
             <h2 className="text-lg font-semibold mb-3 text-indigo-800">Add Class</h2>
-            <ClassForm onSubmit={addClass} teachers={teachers} schedules={schedules} />
+            <ClassForm
+              onSubmit={addClass}
+              teachers={teachers}
+              schedules={schedules}
+              isEdit={false}
+            />
+          </div>
+          <style>{`
+            @keyframes fadeIn {
+              from { opacity: 0; transform: translateY(30px);}
+              to { opacity: 1; transform: none;}
+            }
+            .animate-fadeIn { animation: fadeIn 0.16s ease; }
+          `}</style>
+        </div>
+      )}
+      {/* Modal for Edit Class */}
+      {editClass && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/30"
+          onClick={() => setEditClass(null)}
+        >
+          <div
+            className="bg-white rounded-xl shadow-lg p-6 w-full max-w-md relative animate-fadeIn"
+            onClick={e => e.stopPropagation()}
+            tabIndex={0}
+            aria-modal="true"
+            role="dialog"
+          >
+            <button
+              className="absolute top-2 right-2 text-gray-400 hover:text-gray-700 text-xl"
+              onClick={() => setEditClass(null)}
+              aria-label="Close"
+              tabIndex={0}
+            >
+              ×
+            </button>
+            <h2 className="text-lg font-semibold mb-3 text-indigo-800">Edit Class</h2>
+            <ClassForm
+              initial={{
+                name: editClass.name,
+                teacherId: editClass.teacherId,
+                room: editClass.room,
+                scheduleIds: (editClass.schedules || []).map(s => s.id)
+              }}
+              teachers={teachers}
+              schedules={schedules}
+              isEdit={true}
+              onSubmit={updateClass}
+              submitting={false}
+            />
           </div>
           <style>{`
             @keyframes fadeIn {
@@ -127,7 +201,7 @@ export default function ClassesPage() {
               <th className="p-3 text-left">Name</th>
               <th className="p-3 text-left">Teacher</th>
               <th className="p-3 text-left">Room</th>
-              <th className="p-3 text-left">Schedule</th>
+              <th className="p-3 text-left">Schedules</th>
               <th className="p-3 text-left">Actions</th>
             </tr>
           </thead>
@@ -147,10 +221,21 @@ export default function ClassesPage() {
                   <td className="p-3">{c.teacher?.name || '-'} ({c.teacher?.user?.email || '-'})</td>
                   <td className="p-3">{c.room}</td>
                   <td className="p-3">
-                    {c.schedule ?
-                      `${c.schedule.term} - ${c.schedule.weekday} ${c.schedule.startTime}-${c.schedule.endTime}` : '-'}
+                    {c.schedules && c.schedules.length > 0
+                      ? c.schedules.map(s =>
+                        <div key={s.id}>
+                          {s.term} - {s.weekday} {s.startTime}-{s.endTime}
+                        </div>
+                      )
+                      : '-'}
                   </td>
-                  <td className="p-3">
+                  <td className="p-3 flex gap-3">
+                    <button
+                      className="text-indigo-600 hover:underline"
+                      onClick={() => setEditClass(c)}
+                    >
+                      Edit
+                    </button>
                     <button
                       className="text-red-600 hover:underline"
                       disabled={deletingId === c.id}

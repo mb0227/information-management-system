@@ -55,14 +55,13 @@ model Parent {
 }
 
 model Class {
-  id         Int      @id @default(autoincrement())
+  id         Int        @id @default(autoincrement())
   name       String
-  teacher    Teacher  @relation(fields: [teacherId], references: [id])
+  teacher    Teacher    @relation(fields: [teacherId], references: [id])
   teacherId  Int
   room       String
-  schedule   Schedule @relation(fields: [scheduleId], references: [id])
-  scheduleId Int
 
+  schedules  Schedule[] // Many-to-many
   enrollments Enrollment[]
   assignments Assignment[]
   attendance  Attendance[]
@@ -72,9 +71,10 @@ model Schedule {
   id        Int    @id @default(autoincrement())
   term      String
   weekday   String
-  startTime String 
+  startTime String
   endTime   String
-  classes   Class[]
+
+  classes   Class[] // Many-to-many
 }
 
 model Enrollment {
@@ -86,26 +86,28 @@ model Enrollment {
 }
 
 model Assignment {
-  id          Int      @id @default(autoincrement())
-  class       Class    @relation(fields: [classId], references: [id])
+  id          Int          @id @default(autoincrement())
+  class       Class        @relation(fields: [classId], references: [id])
   classId     Int
   title       String
   description String
   dueDate     DateTime
-  resourceUrl String?
+  resourceUrl String?      
 
   submissions Submission[]
   grades      Grade[]
+  createdAt   DateTime     @default(now())
 }
 
 model Submission {
-  id           Int      @id @default(autoincrement())
+  id           Int        @id @default(autoincrement())
   assignment   Assignment @relation(fields: [assignmentId], references: [id])
   assignmentId Int
-  student      Student   @relation(fields: [studentId], references: [id])
+  student      Student    @relation(fields: [studentId], references: [id])
   studentId    Int
-  submittedAt  DateTime
+  submittedAt  DateTime   @default(now())
   fileUrl      String?
+  fileName     String?    
 }
 
 model Grade {

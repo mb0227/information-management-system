@@ -135,8 +135,12 @@ export default function TeacherAttendancePage() {
                 <div className="text-gray-500 text-sm">
                   <span>Room: {c.room}</span><br />
                   <span>
-                    {c.schedule
-                      ? `${c.schedule.term} - ${c.schedule.weekday} ${c.schedule.startTime}-${c.schedule.endTime}`
+                    {c.schedules && c.schedules.length > 0
+                      ? c.schedules.map(s =>
+                        <div key={s.id}>
+                          {s.term} - {s.weekday} {s.startTime}-{s.endTime}
+                        </div>
+                      )
                       : '-'}
                   </span>
                 </div>
@@ -178,9 +182,6 @@ export default function TeacherAttendancePage() {
             </h2>
             <div className="text-gray-600 mb-4 text-sm">
               Room: {selectedClass?.room} <br />
-              {selectedClass?.schedule
-                ? `${selectedClass.schedule.term} - ${selectedClass.schedule.weekday} ${selectedClass.schedule.startTime}-${selectedClass.schedule.endTime}`
-                : '-'}
             </div>
 
             {/* Date Picker */}

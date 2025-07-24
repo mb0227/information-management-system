@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 export default function TeacherSchedulePage() {
-  const [classes, setClasses] = useState([]);
+  const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -38,7 +38,29 @@ export default function TeacherSchedulePage() {
           setLoading(false);
           return;
         }
-        setClasses(data.classes || []);
+
+        // Flatten classes with multiple schedules into row-per-schedule
+        const allRows = [];
+        (data.classes || []).forEach(cls => {
+          if (cls.schedules && cls.schedules.length > 0) {
+            cls.schedules.forEach(sch => {
+              allRows.push({
+                classId: cls.id,
+                className: cls.name,
+                room: cls.room,
+                schedule: sch
+              });
+            });
+          } else {
+            allRows.push({
+              classId: cls.id,
+              className: cls.name,
+              room: cls.room,
+              schedule: null
+            });
+          }
+        });
+        setRows(allRows);
       } catch (e) {
         setError('Failed to load schedule.');
       } finally {
@@ -50,8 +72,7 @@ export default function TeacherSchedulePage() {
 
   if (loading) return <div>Loading schedule...</div>;
   if (error) return <div className="text-red-600">{error}</div>;
-
-  if (!classes.length) {
+  if (!rows.length) {
     return <div className="text-gray-500">No classes scheduled.</div>;
   }
 
@@ -71,14 +92,14 @@ export default function TeacherSchedulePage() {
             </tr>
           </thead>
           <tbody>
-            {classes.map((c) => (
-              <tr key={c.id} className="border-b">
-                <td className="p-3">{c.name}</td>
-                <td className="p-3">{c.room}</td>
-                <td className="p-3">{c.schedule?.term}</td>
-                <td className="p-3">{c.schedule?.weekday}</td>
-                <td className="p-3">{c.schedule?.startTime}</td>
-                <td className="p-3">{c.schedule?.endTime}</td>
+            {rows.map((r, i) => (
+              <tr key={`${r.classId}-${i}`} className="border-b">
+                <td className="p-3">{r.className}</td>
+                <td className="p-3">{r.room}</td>
+                <td className="p-3">{r.schedule?.term || '-'}</td>
+                <td className="p-3">{r.schedule?.weekday || '-'}</td>
+                <td className="p-3">{r.schedule?.startTime || '-'}</td>
+                <td className="p-3">{r.schedule?.endTime || '-'}</td>
               </tr>
             ))}
           </tbody>

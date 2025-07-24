@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-// GET all classes + schedule for this teacher
+// GET all classes + SCHEDULES for this teacher
 export async function GET(req, { params }) {
-  const { id } = await params;
+  const { id } = params;
   try {
     const classes = await prisma.class.findMany({
       where: { teacherId: Number(id) },
       include: {
-        schedule: true
+        schedules: true
       }
     });
     return NextResponse.json({ classes });

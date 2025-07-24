@@ -20,11 +20,11 @@ export default function ScheduleForm({ initial = { term: '', weekday: '', startT
     <form onSubmit={handleSubmit} className="bg-white p-6 rounded-xl shadow flex flex-col gap-4 max-w-md mx-auto">
       <div>
         <label className="block text-sm font-medium mb-1">Term</label>
-        <input name="term" value={form.term} onChange={handleChange} className="input input-bordered w-full" />
+        <input name="term" placeholder='Fall 2026' value={form.term} onChange={handleChange} className="input input-bordered w-full" />
       </div>
       <div>
         <label className="block text-sm font-medium mb-1">Weekday</label>
-        <input name="weekday" value={form.weekday} onChange={handleChange} className="input input-bordered w-full" />
+        <input name="weekday" placeholder='Monday' value={form.weekday} onChange={handleChange} className="input input-bordered w-full" />
       </div>
       <div>
         <label className="block text-sm font-medium mb-1">Start Time</label>

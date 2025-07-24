@@ -1,12 +1,14 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { UsersIcon, PencilSquareIcon, TrashIcon, PlusIcon } from '@heroicons/react/24/outline';
+import { UsersIcon, PencilSquareIcon, TrashIcon, PlusIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import StudentForm from '@/app/components/StudentForm';
 
 export default function StudentsPage() {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [modalOpen, setModalOpen] = useState(false);
 
   async function fetchStudents() {
     setLoading(true);
@@ -26,21 +28,38 @@ export default function StudentsPage() {
     else alert('Failed to delete');
   }
 
+  async function addStudent(form, setError) {
+    const res = await fetch('/api/students', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(form)
+    });
+    if (res.ok) {
+      setModalOpen(false);
+      fetchStudents();
+    } else {
+      setError((await res.json()).error || 'Failed to add');
+    }
+  }
+
   return (
     <div>
+      {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
           <UsersIcon className="h-8 w-8 text-indigo-600" />
           Manage Students
         </h1>
-        <Link
-          href="/admin-home/students/new"
+        <button
+          onClick={() => setModalOpen(true)}
           className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded shadow transition"
         >
           <PlusIcon className="h-5 w-5" />
           Add Student
-        </Link>
+        </button>
       </div>
+
+      {/* Students Table */}
       {loading ? (
         <div>Loading...</div>
       ) : error ? (
@@ -92,6 +111,37 @@ export default function StudentsPage() {
               )}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {/* Add Student Modal */}
+      {modalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
+          onClick={() => setModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto relative animate-fadeIn"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className="absolute top-3 right-3 text-gray-500 hover:text-gray-800 text-2xl"
+              onClick={() => setModalOpen(false)}
+              aria-label="Close"
+            >
+              <XMarkIcon className="h-6 w-6" />
+            </button>
+            <h2 className="text-lg font-bold mb-4 text-indigo-800">Add Student</h2>
+            <StudentForm onSubmit={addStudent} />
+          </div>
+
+          <style>{`
+            @keyframes fadeIn {
+              from { opacity: 0; transform: translateY(20px);}
+              to { opacity: 1; transform: none;}
+            }
+            .animate-fadeIn { animation: fadeIn 0.2s ease; }
+          `}</style>
         </div>
       )}
     </div>

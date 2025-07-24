@@ -10,7 +10,7 @@ export async function GET(req, { params }) {
       include: {
         class: {
           include: {
-            schedule: true,
+            schedules: true,
             teacher: { include: { user: true } }
           }
         }

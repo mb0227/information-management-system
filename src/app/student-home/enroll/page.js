@@ -88,7 +88,7 @@ export default function EnrollCoursePage() {
   ).filter(
     c => {
       if (!search) return true;
-      const searchString = `${c.name} ${c.teacher?.name} ${c.room} ${c.schedule?.term} ${c.schedule?.weekday}`.toLowerCase();
+      const searchString = `${c.name} ${c.teacher?.name}`.toLowerCase();
       return searchString.includes(search.toLowerCase());
     }
   );
@@ -140,18 +140,19 @@ export default function EnrollCoursePage() {
         </div>
       )}
       <div className="mb-8">
-        <h2 className="text-lg font-semibold text-indigo-800 mb-3">Your Enrolled Classes</h2>
+        <h2 className="text-lg font-semibold text-indigo-800 mb-3">Your Enrolled Courses</h2>
         <div className="overflow-x-auto">
-          <table className="min-w-full bg-white rounded-xl shadow">
+          <table className="min-w-full bg-white rounded-xl shadow text-center">
             <thead>
               <tr className="bg-gray-100 text-gray-700">
-                <th className="p-3 text-left">Class</th>
-                <th className="p-3 text-left">Teacher</th>
-                <th className="p-3 text-left">Room</th>
-                <th className="p-3 text-left">Schedule</th>
-                <th className="p-3 text-left">Attendance Marked</th>
-                <th className="p-3 text-left">Your Presents</th>
-                <th className="p-3 text-left"></th>
+                <th className="p-3">Course</th>
+                <th className="p-3">Teacher</th>
+                <th className="p-3">Room</th>
+                <th className="p-3">Schedule</th>
+                <th className="p-3">Term</th>
+                <th className="p-3">Attendance Marked</th>
+                <th className="p-3">Your Presents</th>
+                <th className="p-3">Action</th>
               </tr>
             </thead>
             <tbody>
@@ -166,9 +167,16 @@ export default function EnrollCoursePage() {
                     <td className="p-3">{e.class?.teacher?.name}</td>
                     <td className="p-3">{e.class?.room}</td>
                     <td className="p-3">
-                      {e.class?.schedule
-                        ? `${e.class.schedule.term} - ${e.class.schedule.weekday} ${e.class.schedule.startTime}-${e.class.schedule.endTime}`
+                      {e.class?.schedules && e.class.schedules.length > 0
+                        ? e.class.schedules.map(s =>
+                          <div key={s.id}>
+                              {s.weekday} {s.startTime}-{s.endTime}
+                          </div>
+                        )
                         : '-'}
+                    </td>
+                    <td className="p-3">
+                      {e.class?.schedules.map(s => s.term)[0] || '-'}
                     </td>
                     <td className="p-3">
                       <span className="inline-block px-2 py-1 rounded bg-blue-100 text-blue-800 font-semibold">
@@ -201,40 +209,32 @@ export default function EnrollCoursePage() {
         </div>
       </div>
       <div>
-        <h2 className="text-lg font-semibold text-indigo-800 mb-3">Available Classes</h2>
+        <h2 className="text-lg font-semibold text-indigo-800 mb-3">Available Courses</h2>
         <input
           className="input input-bordered mb-4 w-full max-w-md"
-          placeholder="Search classes by name, teacher, room, term, or weekday..."
+          placeholder="Search courses by name or teacher..."
           value={search}
           onChange={e => setSearch(e.target.value)}
         />
         <div className="overflow-x-auto">
-          <table className="min-w-full bg-white rounded-xl shadow">
+          <table className="min-w-full bg-white rounded-xl shadow text-center">
             <thead>
               <tr className="bg-gray-100 text-gray-700">
-                <th className="p-3 text-left">Class</th>
-                <th className="p-3 text-left">Teacher</th>
-                <th className="p-3 text-left">Room</th>
-                <th className="p-3 text-left">Schedule</th>
-                <th className="p-3 text-left"></th>
+                <th className="p-3 text-center">Course</th>
+                <th className="p-3 text-center">Teacher</th>
+                <th className="p-3 text-center">Action</th>
               </tr>
             </thead>
             <tbody>
               {availableClasses.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="p-6 text-center text-gray-400">No available classes to enroll.</td>
+                  <td colSpan={5} className="p-6 text-center text-gray-400">No available courses to enroll.</td>
                 </tr>
               ) : (
                 availableClasses.map(c => (
                   <tr key={c.id} className="border-b">
                     <td className="p-3">{c.name}</td>
                     <td className="p-3">{c.teacher?.name}</td>
-                    <td className="p-3">{c.room}</td>
-                    <td className="p-3">
-                      {c.schedule
-                        ? `${c.schedule.term} - ${c.schedule.weekday} ${c.schedule.startTime}-${c.schedule.endTime}`
-                        : '-'}
-                    </td>
                     <td className="p-3">
                       <button
                         className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded"
