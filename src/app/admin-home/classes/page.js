@@ -118,7 +118,7 @@ export default function ClassesPage() {
         >
           <div
             ref={modalRef}
-            className="bg-white rounded-xl shadow-lg p-6 w-full max-w-md relative animate-fadeIn"
+            className="bg-white rounded-xl shadow-lg p-6 w-full max-w-md relative animate-fadeIn max-h-[92vh] overflow-y-auto"
             onClick={e => e.stopPropagation()}
             tabIndex={0}
             aria-modal="true"
@@ -156,7 +156,8 @@ export default function ClassesPage() {
           onClick={() => setEditClass(null)}
         >
           <div
-            className="bg-white rounded-xl shadow-lg p-6 w-full max-w-md relative animate-fadeIn"
+            ref={modalRef}
+            className="bg-white rounded-xl shadow-lg p-6 w-full max-w-md relative animate-fadeIn max-h-[92vh] overflow-y-auto"
             onClick={e => e.stopPropagation()}
             tabIndex={0}
             aria-modal="true"

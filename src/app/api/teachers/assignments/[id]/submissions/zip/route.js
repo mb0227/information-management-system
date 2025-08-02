@@ -3,20 +3,19 @@ import { prisma } from '@/lib/prisma';
 import archiver from 'archiver';
 import fs from 'fs';
 import path from 'path';
+import { PassThrough } from 'stream';
 
 export async function GET(req, { params }) {
-  const { id } = await params;
+  const { id } = params;
   const submissions = await prisma.submission.findMany({
     where: { assignmentId: Number(id) },
     select: { fileUrl: true, fileName: true, id: true }
   });
 
+  const stream = new PassThrough();
   const archive = archiver('zip', { zlib: { level: 9 } });
-  const chunks = [];
 
-  archive.on('data', chunk => chunks.push(chunk));
-  archive.on('warning', err => { if (err.code !== 'ENOENT') throw err; });
-  archive.on('error', err => { throw err; });
+  archive.pipe(stream);
 
   for (const sub of submissions) {
     if (sub.fileUrl) {
@@ -29,7 +28,10 @@ export async function GET(req, { params }) {
 
   await archive.finalize();
 
-  await new Promise(resolve => archive.on('end', resolve));
+  const chunks = [];
+  for await (const chunk of stream) {
+    chunks.push(chunk);
+  }
   const buffer = Buffer.concat(chunks);
 
   return new NextResponse(buffer, {
