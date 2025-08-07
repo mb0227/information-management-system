@@ -65,6 +65,7 @@ model Class {
   enrollments Enrollment[]
   assignments Assignment[]
   attendance  Attendance[]
+  grades      Grade[]
 }
 
 model Schedule {
@@ -95,7 +96,6 @@ model Assignment {
   resourceUrl String?      
 
   submissions Submission[]
-  grades      Grade[]
   createdAt   DateTime     @default(now())
 }
 
@@ -111,13 +111,15 @@ model Submission {
 }
 
 model Grade {
-  id           Int      @id @default(autoincrement())
-  student      Student   @relation(fields: [studentId], references: [id])
-  studentId    Int
-  assignment   Assignment @relation(fields: [assignmentId], references: [id])
-  assignmentId Int
-  value        String
-  gradedAt     DateTime
+  id        Int      @id @default(autoincrement())
+  student   Student  @relation(fields: [studentId], references: [id])
+  studentId Int
+  class     Class    @relation(fields: [classId], references: [id])
+  classId   Int
+  value     String
+  gradedAt  DateTime
+
+  @@unique([studentId, classId])
 }
 
 model Attendance {
