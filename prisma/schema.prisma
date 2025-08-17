@@ -32,6 +32,7 @@ model Student {
   submissions    Submission[]
   grades         Grade[]
   attendance     Attendance[]
+  announcementReads AnnouncementRead[] 
 }
 
 model Teacher {
@@ -135,10 +136,22 @@ model Attendance {
 }
 
 model Announcement {
-  id         Int      @id @default(autoincrement())
+  id         Int                @id @default(autoincrement())
   title      String
   body       String
-  createdBy  Int
-  createdAt  DateTime @default(now())
-  targetRole String // "All", "Teacher", "Student", "Parent"
+  createdAt  DateTime           @default(now())
+
+  reads      AnnouncementRead[]
+}
+
+
+model AnnouncementRead {
+  id             Int          @id @default(autoincrement())
+  announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  announcementId Int
+  student        Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  studentId      Int
+  readAt         DateTime     @default(now())
+
+  @@unique([announcementId, studentId])
 }
