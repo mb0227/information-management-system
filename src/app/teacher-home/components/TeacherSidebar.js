@@ -5,17 +5,18 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import {
   ClipboardDocumentCheckIcon, 
-  PencilSquareIcon,           
-  ChartBarSquareIcon,         
-  UsersIcon,                  
-  CalendarDaysIcon,           
-  DocumentChartBarIcon,       
-  UserGroupIcon,              
-  Bars3Icon,                  
-  XMarkIcon,                  
-  HomeIcon,           
+  PencilSquareIcon,
+  ChartBarSquareIcon,
+  UsersIcon,
+  CalendarDaysIcon,
+  DocumentChartBarIcon,
+  UserGroupIcon,
+  Bars3Icon,
+  XMarkIcon,
+  HomeIcon,
   AcademicCapIcon,        
-  ArrowLeftOnRectangleIcon,   
+  UserCircleIcon,
+  ArrowLeftOnRectangleIcon,
 } from '@heroicons/react/24/outline';
 
 const navItems = [
@@ -27,6 +28,7 @@ const navItems = [
   { label: 'View Schedule', href: '/teacher-home/schedule', icon: CalendarDaysIcon },
   { label: 'Generate Progress Reports', href: '/teacher-home/progress-reports', icon: DocumentChartBarIcon },
   { label: 'Link/Unlink Parents', href: '/teacher-home/parents', icon: UserGroupIcon },
+  { label: 'Profile', href: '/teacher-home/profile', icon: UserCircleIcon },
 ];
 
 export default function TeacherSidebar() {
@@ -34,7 +36,6 @@ export default function TeacherSidebar() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
-  // Log out handler
   const handleLogout = async (e) => {
     e.preventDefault();
     await fetch('/api/auth/logout', { method: 'POST' });

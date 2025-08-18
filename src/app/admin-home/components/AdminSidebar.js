@@ -10,7 +10,7 @@ import {
   BuildingLibraryIcon,
   MegaphoneIcon,
   DocumentChartBarIcon,
-  Cog6ToothIcon,
+  UserCircleIcon,
   Bars3Icon,
   XMarkIcon,
   HomeIcon,
@@ -25,7 +25,7 @@ const navItems = [
   { label: 'Manage Classes', href: '/admin-home/classes', icon: BuildingLibraryIcon },
   { label: 'Post Announcements', href: '/admin-home/announcements', icon: MegaphoneIcon },
   { label: 'Generate Reports', href: '/admin-home/reports', icon: DocumentChartBarIcon },
-  { label: 'Settings', href: '/admin-home/settings', icon: Cog6ToothIcon },
+  { label: 'Profile', href: '/admin-home/profile', icon: UserCircleIcon },
 ];
 
 export default function AdminSidebar() {
@@ -66,7 +66,6 @@ export default function AdminSidebar() {
         </div>
 
         {/* Header */}
-        
         <Link href="/admin-home">
           <div className="px-6 py-6 border-b border-gray-200 flex items-center cursor-pointer">
             <AcademicCapIcon className="h-8 w-8 text-indigo-600 mr-2" />

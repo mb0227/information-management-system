@@ -9,10 +9,11 @@ import {
   AcademicCapIcon,
   CalendarDaysIcon,
   MegaphoneIcon,
-  ArrowLeftOnRectangleIcon,
   Bars3Icon,
   XMarkIcon,
+  UserCircleIcon,
   HomeIcon,
+  ArrowLeftOnRectangleIcon,
 } from '@heroicons/react/24/outline';
 
 const navItems = [
@@ -22,6 +23,7 @@ const navItems = [
   { label: 'DMC (View Grades)', href: '/student-home/dmc', icon: AcademicCapIcon },
   { label: 'Schedule', href: '/student-home/schedule', icon: CalendarDaysIcon },
   { label: 'Announcements', href: '/student-home/announcements', icon: MegaphoneIcon },
+  { label: 'Profile', href: '/student-home/profile', icon: UserCircleIcon },
 ];
 
 async function fetchStudentId() {

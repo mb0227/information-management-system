@@ -23,7 +23,7 @@ export async function GET() {
         { status: 401 }
       );
     }
-
+    
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },
       select: { id: true, email: true, role: true }
