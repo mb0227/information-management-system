@@ -17,12 +17,6 @@ const features = [
     description: 'View child attendance records.',
     href: '/parent-home/attendance',
   },
-  {
-    title: 'Communicate with Teacher',
-    icon: MessageSquareIcon,
-    description: 'Send and receive messages and updates to your child\'s teacher.',
-    href: '/parent-home/messages',
-  },
 ];
 
 export default function ParentHomePage() {

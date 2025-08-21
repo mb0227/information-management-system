@@ -19,7 +19,6 @@ const navItems = [
   { label: 'Parent Home', href: '/parent-home', icon: HomeIcon },
   { label: 'View Child\'s Grades', href: '/parent-home/grades', icon: ChartBarSquareIcon },
   { label: 'View Attendance', href: '/parent-home/attendance', icon: CalendarDaysIcon },
-  { label: 'Communicate with Teacher', href: '/parent-home/messages', icon: MessageSquareIcon },
   { label: 'Profile', href: '/parent-home/profile', icon: UserCircleIcon },
 ];
 

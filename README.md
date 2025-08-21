@@ -1,154 +1,142 @@
-# Information Management System
+# Information Management System (IMS)
 
-A modern, secure information management system built with Next.js 15, featuring advanced authentication, responsive design, and a comprehensive admin dashboard.
+A full-featured school Information Management System built with **Next.js** (App Router), **Prisma**, and **PostgreSQL**.  
+Supports role-based dashboards and workflows for **Admin**, **Teacher**, **Student**, and **Parent** users.
 
-## 🚀 Quick Start
+---
 
-```bash
-# Install dependencies
-npm install
+## 🚀 Features
 
-# Set up environment variables
-cp .env.example .env
+- **Admin Portal**: Manage students, teachers, classes, schedules, announcements, and generate reports (PDF).
+- **Teacher Portal**: Manage assignments, grade submissions, view class rosters, track attendance, and generate progress reports.
+- **Student Portal**: Enroll in courses, view and submit assignments, check grades (DMC), see schedule, and read announcements.
+- **Parent Portal**: View linked children's grades and attendance, communicate with teachers, view profile.
+- **Authentication & RBAC**: Secure login, role-based access, JWT, password hashing, and change password functionality.
+- **Modern UI**: Tailwind CSS, responsive sidebars, Heroicons.
+- **RESTful API**: Rich API surface for all core entities, file uploads, and report generation.
+- **Prisma ORM**: Robust relational modeling, migrations, and data security.
 
-# Run the development server
-npm run dev
+---
+
+## 🗂️ Project Structure
+
+```
+/app
+  /admin-home        # Admin dashboard & sections (announcements, classes, students, etc.)
+  /api               # All API endpoints (REST, auth, file upload, etc.)
+  /components        # Reusable UI components (forms, settings, etc.)
+  /parent-home       # Parent dashboard & views (grades, attendance, profile)
+  /student-home      # Student dashboard & views
+  /teacher-home      # Teacher dashboard & views
+  /register          # Admin-only registration
+/lib
+  auth.js            # Auth helpers: JWT, bcrypt, session
+  prisma.js          # Prisma client instance
+globals.css          # Tailwind global styles
+layout.js            # App shell/layout
+middleware.js       
 ```
 
-Visit `http://localhost:3000` to access the application.
+---
 
-## 📋 Project Overview
+## 🧑‍💼 Roles & Key Workflows
 
-## 🗂️ Directory Structure
+### 1. **Admin**
+- CRUD for students, teachers, parents, and classes.
+- Post and manage announcements.
+- View and generate PDF reports.
+- Link/unlink parents to students.
+- Edit student and teacher details.
 
-```
-src/
-├── app/
-│   ├── api/
-│   │   └── auth/
-│   │       ├── login/
-│   │       │   └── route.js          # Login API endpoint
-│   │       └── register/
-│   │           └── route.js          # Registration API endpoint
-│   │       └── me/
-│   │           └── route.js          # Get user
-│   │       └── logout/
-│   │           └── route.js         # Log out
-│   ├── dashboard/
-│   │   └── page.js                   # Main dashboard (protected)
-│   ├── register/
-│   │   └── page.js                   # Registration page
-│   ├── globals.css                   # Global styles
-│   ├── layout.js                     # Root layout
-│   └── page.js                       # Login page (home)
-├── lib/
-│   └── prisma.js                      
-│   └── auth.js                       
-└── middleware.js                     # Route protection middleware
-```
+### 2. **Teacher**
+- Manage class rosters and schedules.
+- Create, assign, and grade assignments.
+- Track and record attendance.
+- Submit progress reports (PDF).
+- Communicate with parents.
 
-## 🔐 Authentication System
+### 3. **Student**
+- Enroll in available courses.
+- Submit assignments and view feedback.
+- View digital marksheet (DMC).
+- See class schedule and announcements.
+- Profile & password management.
 
-### Backend API Routes
+### 4. **Parent**
+- View grades and attendance for linked children.
+- Profile management.
 
-**POST `/api/auth/register`**
-- Creates new admin account
-- Validates email uniqueness
-- Hashes password with bcrypt
-- Sets authentication cookie
-- Auto-redirects to dashboard
+---
 
-**POST `/api/auth/login`**
-- Validates user credentials
-- Compares hashed passwords
-- Sets secure JWT cookie
-- Returns success/error response
+## 🛡️ Authentication
 
-### Frontend Routes
+- JWT-based authentication; role included in token.
+- Admins can register with a special token.
+- All users can change their password from the settings page.
+- Passwords are securely hashed using bcrypt.
 
-**`/` (Login Page)**
-- Modern glassmorphism design
-- Form validation
-- Loading states
-- Auto-redirect after login
+---
 
-**`/register` (Registration Page)**
-- Password strength indicator
-- Confirm password validation
-- Real-time form feedback
-- Security features display
+## ⚙️ Setup & Development
 
-**`/dashboard` (Protected Route)**
-- Requires authentication
-- Main admin interface
-- Accessible only after login
+1. **Clone & Install**
+    ```sh
+    cd ims
+    npm install
+    ```
 
-**`/logout` (Protected Route)**
-- Logs out
+2. **Configure Environment**
+    - Set up a `.env` file with:
+        ```
+        DATABASE_URL=postgresql://...
+        JWT_SECRET=your-secret-key
+        NEXT_PUBLIC_ADMIN_TOKEN=your-admin-signup-token
+        ```
 
-## 🛡️ Security Features
+3. **Prisma Setup**
+    ```sh
+    npx prisma db push
+    ```
 
-### Authentication
-- JWT tokens for session managementThis application provides a complete school management solution with secure authentication, modern UI/UX, and comprehensive administrative tools for managing students, teachers, and school operations.
+4. **Run the App**
+    ```sh
+    npm run dev
+    ```
 
-- Secure HTTP-only cookies
-- Password hashing with bcrypt
-- Route protection middleware
+---
 
-### Database Security
-- Parameterized queries (SQL injection prevention)
-- Input validation and sanitization
-- Secure password storage
+## 🔗 API Highlights
 
-### Frontend Security
-- CSRF protection
-- XSS prevention
-- Secure form handling
+- `POST /api/auth/login` — Login for all users.
+- `POST /api/auth/register?adminToken=ADMIN_TOKEN_FROM_ENV` — Admin registration (with token).
+- `GET /api/auth/me` — Get current user.
+- `POST /api/auth/change-password` — Change password.
+- `POST /api/auth/verify-password` — Verify password.
+- `GET /api/announcements` — List announcements.
+- `GET /api/parents/grades` — Parent: view child's grades.
+- `GET /api/parents/attendance` — Parent: view child's attendance.
+- `GET /api/students/[id]/grades` — Student grades.
+- `GET /api/teachers/classes/[classId]/grades` — Teacher: class grades.
 
-## 💾 Database Schema
+_See `/app/api` for all endpoints._
 
-### Users Table
-```sql
-CREATE TABLE users (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  email TEXT UNIQUE NOT NULL,
-  password TEXT NOT NULL,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-);
-```
+---
 
-## 🎨 UI/UX Features
+## 🖥️ Tech Stack
 
-### Design System
-- **Color Scheme**: Gradient backgrounds with glassmorphism effects
-- **Typography**: Modern, readable font hierarchy
-- **Animations**: Smooth transitions and micro-interactions
-- **Responsive**: Mobile-first design approach
+- **Framework**: [Next.js](https://nextjs.org/) (App Router)
+- **Database/ORM**: [PostgreSQL](https://www.postgresql.org/), [Prisma](https://www.prisma.io/)
+- **Auth**: JWT, bcryptjs, jose
+- **UI**: React, Tailwind CSS, Heroicons, Lucide
+- **PDF/Archiving**: react-pdf, archiver
 
-### Key Components
-- **Gradient Backgrounds**: Dynamic, animated gradients
-- **Glass Cards**: Backdrop blur effects with transparency
-- **Interactive Forms**: Real-time validation and feedback
-- **Loading States**: Smooth loading animations
-- **Password Visibility**: Toggle password visibility
-- **Strength Indicators**: Visual password strength feedback
+---
 
-## 🔧 Configuration
+## 💻 Development Scripts
 
-### Environment Variables
-```env
-# Database
-DATABASE_URL="file:./dev.db"
+- `npm run dev` — Start Next.js in development
+- `npm run build` — Build for production
+- `npm run start` — Start production server
+- `npm run lint` — Run lint checks
 
-# JWT Secret
-JWT_SECRET="your-super-secret-jwt-key-here"
-
-# App Configuration
-NEXT_PUBLIC_APP_URL="http://localhost:3000"
-```
-
-### Middleware Configuration
-- Protects `/dashboard` routes
-- Redirects unauthenticated users to login
-- Handles cookie-based authentication
-
+---
