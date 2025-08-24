@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { hashPassword } from '@/lib/auth';
 
-// GET /api/teachers — list all teachers
+// GET /api/teachers
 export async function GET() {
   try {
     const teachers = await prisma.teacher.findMany({
@@ -17,7 +17,7 @@ export async function GET() {
   }
 }
 
-// POST /api/teachers — create new teacher+user
+// POST /api/teachers
 export async function POST(request) {
   try {
     const { name, contactInfo, email, password } = await request.json();

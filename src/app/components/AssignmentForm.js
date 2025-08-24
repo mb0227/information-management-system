@@ -31,7 +31,6 @@ export default function AssignmentForm({ classId, onCreated, onCancel }) {
     setSubmitting(true);
     let resourceUrl = null;
 
-    // Upload resource file if present (optional)
     if (form.resource) {
       const fd = new FormData();
       fd.append('file', form.resource);
@@ -49,7 +48,6 @@ export default function AssignmentForm({ classId, onCreated, onCancel }) {
       }
     }
 
-    // Save assignment
     const res = await fetch('/api/teachers/assignments', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

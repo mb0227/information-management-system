@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import { verifyToken } from '@/lib/auth';
 
+// GET /api/parents/grades
 export async function GET() {
   try {
     const cookieStore = await cookies();
@@ -15,7 +16,6 @@ export async function GET() {
       return NextResponse.json({ error: 'Invalid/expired token' }, { status: 401 });
     }
 
-    // Find the parent record for this user
     const parent = await prisma.parent.findUnique({
       where: { userId: decoded.userId },
       include: {

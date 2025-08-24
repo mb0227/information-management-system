@@ -79,7 +79,7 @@ export default function TeacherSchedulePage() {
   return (
     <div>
       <h1 className="text-2xl font-bold mb-6 text-gray-900">My Teaching Schedule</h1>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto max-h-[640px] overflow-y-auto">
         <table className="min-w-full bg-white rounded-xl shadow">
           <thead>
             <tr className="bg-gray-100 text-gray-700">

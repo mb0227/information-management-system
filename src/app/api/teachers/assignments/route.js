@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-// GET /api/teachers/assignments?classId=...
+// GET /api/teachers/assignments?classId={id}
 export async function GET(req) {
   const { searchParams } = new URL(req.url);
   const classId = searchParams.get('classId');

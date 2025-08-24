@@ -4,6 +4,7 @@ import path from 'path';
 
 export const config = { api: { bodyParser: false } };
 
+// POST /api/upload
 export async function POST(req) {
   const formData = await req.formData();
   const file = formData.get('file');

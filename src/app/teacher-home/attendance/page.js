@@ -2,6 +2,15 @@
 
 import { useEffect, useState } from 'react';
 
+function normalizeDateTime(dateTime) {
+  if (!dateTime) return '';
+  // Handles both Date or string with ms
+  let d = typeof dateTime === 'string' ? new Date(dateTime) : dateTime;
+  if (isNaN(d)) return '';
+  // Get 'YYYY-MM-DDTHH:mm:ssZ'
+  return d.toISOString().replace('.000', '');
+}
+
 export default function TeacherAttendancePage() {
   const [teacherId, setTeacherId] = useState(null);
   const [classes, setClasses] = useState([]);
@@ -9,11 +18,14 @@ export default function TeacherAttendancePage() {
   const [students, setStudents] = useState([]);
   const [attendance, setAttendance] = useState({});
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [time, setTime] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingStudents, setLoadingStudents] = useState(false);
   const [error, setError] = useState('');
+  const [schedule, setSchedule] = useState([]);
 
+  // Fetch teacher info and classes
   useEffect(() => {
     async function fetchData() {
       try {
@@ -26,7 +38,10 @@ export default function TeacherAttendancePage() {
         if (!teacherData?.teacher?.id) return setError('Teacher profile not found');
         setTeacherId(teacherData.teacher.id);
 
-        // Fetch classes for this teacher
+        const resSchedule = await fetch(`/api/teachers/${teacherData.teacher.id}/schedule`);
+        const scheduleData = await resSchedule.json();
+        setSchedule(scheduleData.schedule || []);
+
         const resClasses = await fetch(`/api/teachers/${teacherData.teacher.id}/classes`);
         const classData = await resClasses.json();
         setClasses(classData.classes || []);
@@ -39,26 +54,43 @@ export default function TeacherAttendancePage() {
     fetchData();
   }, []);
 
-  // Fetch students and attendance for a class/date
+  // Fetch attendance for a given class, date, and time (if set)
+    async function fetchAttendanceForSlot(c, d, t) {
+    let url = `/api/classes/${c.id}/attendance`;
+    if (t) {
+      url += `?dateTime=${d}T${t}:00Z`;
+    } else if (d) {
+      url += `?date=${d}`;
+    }
+    const resA = await fetch(url);
+    const attData = await resA.json();
+    const attendanceMap = {};
+    (attData.attendance || []).forEach(a => {
+      // Normalize dateTime so keys match
+      const key = `${a.studentId}_${normalizeDateTime(a.dateTime)}`;
+      attendanceMap[key] = a.status;
+    });
+    setAttendance(attendanceMap);
+  }
+
+  function getAttendanceKey(studentId) {
+    if (!time) return null;
+    // Must match backend normalization
+    return `${studentId}_${date}T${time}:00Z`;
+  }
+
+  // Open modal and fetch students + attendance for the date (no time yet)
   async function openAttendanceModal(c) {
     setSelectedClass(c);
     setModalOpen(true);
     setLoadingStudents(true);
     setError('');
     try {
-      // Get enrolled students
       const res = await fetch(`/api/classes/${c.id}/students`);
       const data = await res.json();
       setStudents(data.students || []);
-      // Get attendance for this class/date
-      const resA = await fetch(`/api/classes/${c.id}/attendance?date=${date}`);
-      const attData = await resA.json();
-      // Build a mapping: studentId -> status
-      const attendanceMap = {};
-      (attData.attendance || []).forEach(a => {
-        attendanceMap[a.studentId] = a.status;
-      });
-      setAttendance(attendanceMap);
+      // Fetch attendance for the date only (time not picked yet)
+      await fetchAttendanceForSlot(c, date, "");
     } catch (e) {
       setError('Failed to load students or attendance');
       setStudents([]);
@@ -67,46 +99,61 @@ export default function TeacherAttendancePage() {
     setLoadingStudents(false);
   }
 
+  // When modal is open and date or time changes, fetch attendance for the new slot
+  useEffect(() => {
+    if (modalOpen && selectedClass) {
+      fetchAttendanceForSlot(selectedClass, date, time);
+    }
+    // eslint-disable-next-line
+  }, [date, time, modalOpen, selectedClass]);
+
   function closeModal() {
     setModalOpen(false);
     setSelectedClass(null);
     setStudents([]);
     setAttendance({});
+    setTime('');
     setError('');
   }
 
-  // Mark/Unmark attendance handlers
+  function getAttendanceKey(studentId) {
+    if (!time) return null;
+    return `${studentId}_${date}T${time}:00Z`;
+  }
+
   async function handleMark(studentId, status) {
+    if (!time) {
+      setError('Please select a time slot.');
+      return;
+    }
+    setError('');
     const classId = selectedClass.id;
-    setAttendance(a => ({ ...a, [studentId]: status }));
+    const isoString = `${date}T${time}:00Z`;
     await fetch('/api/attendance', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ studentId, classId, date, status })
+      body: JSON.stringify({ studentId, classId, dateTime: isoString, status })
     });
+    // Refetch after marking so UI updates (don't setAttendance directly)
+    await fetchAttendanceForSlot(selectedClass, date, time);
   }
 
   async function handleUnmark(studentId) {
+    if (!time) {
+      setError('Please select a time slot.');
+      return;
+    }
+    setError('');
     const classId = selectedClass.id;
-    setAttendance(a => {
-      const copy = { ...a };
-      delete copy[studentId];
-      return copy;
-    });
+    const isoString = `${date}T${time}:00Z`;
     await fetch('/api/attendance', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ studentId, classId, date })
+      body: JSON.stringify({ studentId, classId, dateTime: isoString })
     });
+    // Refetch after unmarking so UI updates
+    await fetchAttendanceForSlot(selectedClass, date, time);
   }
-
-  // Update attendance if date changes and modal is open
-  useEffect(() => {
-    if (modalOpen && selectedClass) {
-      openAttendanceModal(selectedClass);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [date]);
 
   return (
     <div>
@@ -166,7 +213,6 @@ export default function TeacherAttendancePage() {
             aria-modal="true"
             role="dialog"
           >
-            {/* Close Button */}
             <button
               className="absolute top-3 right-3 text-gray-500 hover:text-gray-800 text-2xl"
               onClick={closeModal}
@@ -176,16 +222,15 @@ export default function TeacherAttendancePage() {
               ×
             </button>
 
-            {/* Modal Header */}
             <h2 className="text-xl font-bold mb-2 text-indigo-800">
               {selectedClass?.name} Attendance
             </h2>
             <div className="text-gray-600 mb-4 text-sm">
-              Room: {selectedClass?.room} <br />
+              Room: {selectedClass?.room}
             </div>
 
-            {/* Date Picker */}
-            <div className="mb-4 flex items-center gap-3">
+            {/* Date & Time Picker */}
+            <div className="mb-4 flex items-center gap-3 flex-wrap">
               <label className="font-medium text-sm">Date:</label>
               <input
                 type="date"
@@ -193,10 +238,24 @@ export default function TeacherAttendancePage() {
                 onChange={(e) => setDate(e.target.value)}
                 className="border rounded px-3 py-1 text-sm"
               />
+
+              <label className="font-medium text-sm">Time:</label>
+              <select
+                value={time}
+                onChange={(e) => setTime(e.target.value)}
+                className="border rounded px-3 py-1 text-sm"
+              >
+                <option value="">Select Time</option>
+                {selectedClass?.schedules?.map((s) => (
+                  <option key={s.id} value={s.startTime}>
+                    {s.startTime} - {s.endTime}
+                  </option>
+                ))}
+              </select>
             </div>
 
-            {/* Content */}
-            <div className="flex-grow overflow-y-auto pr-2">
+            {/* Students Table */}
+            <div className="flex-grow max-h-[350px] overflow-y-auto pr-2">
               {loadingStudents ? (
                 <div>Loading students...</div>
               ) : students.length === 0 ? (
@@ -215,16 +274,16 @@ export default function TeacherAttendancePage() {
                       <tr key={s.id} className="border-b last:border-0">
                         <td className="p-2">{s.name}</td>
                         <td className="p-2">
-                          {attendance[s.id] ? (
+                          {getAttendanceKey(s.id) && attendance[getAttendanceKey(s.id)] ? (
                             <span
-                              className={`px-2 py-1 rounded text-xs font-semibold ${attendance[s.id] === 'Present'
-                                  ? 'bg-green-100 text-green-700'
-                                  : attendance[s.id] === 'Absent'
-                                    ? 'bg-red-100 text-red-700'
-                                    : 'bg-yellow-100 text-yellow-700'
+                              className={`px-2 py-1 rounded text-xs font-semibold ${attendance[getAttendanceKey(s.id)] === 'Present'
+                                ? 'bg-green-100 text-green-700'
+                                : attendance[getAttendanceKey(s.id)] === 'Absent'
+                                  ? 'bg-red-100 text-red-700'
+                                  : 'bg-yellow-100 text-yellow-700'
                                 }`}
                             >
-                              {attendance[s.id]}
+                              {attendance[getAttendanceKey(s.id)]}
                             </span>
                           ) : (
                             <span className="text-gray-400">Unmarked</span>
@@ -232,29 +291,22 @@ export default function TeacherAttendancePage() {
                         </td>
                         <td className="p-2 flex flex-wrap gap-2">
                           <button
-                            className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-xs font-medium"
-                            disabled={attendance[s.id] === 'Present'}
+                            className={`${!time ? 'bg-gray-300 text-gray-500 border-gray-200 cursor-not-allowed' : 'bg-green-500 hover:bg-green-600 text-white'} px-3 py-1 rounded text-xs font-medium`}
+                            disabled={attendance[getAttendanceKey(s.id)] === 'Present' || !time}
                             onClick={() => handleMark(s.id, 'Present')}
                           >
                             Present
                           </button>
                           <button
-                            className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-xs font-medium"
-                            disabled={attendance[s.id] === 'Absent'}
+                            className={`${!time ? 'bg-gray-300 text-gray-500 border-gray-200 cursor-not-allowed' : 'bg-red-500 hover:bg-red-600 text-white'} px-3 py-1 rounded text-xs font-medium`}
+                            disabled={attendance[getAttendanceKey(s.id)] === 'Absent' || !time}
                             onClick={() => handleMark(s.id, 'Absent')}
                           >
                             Absent
                           </button>
                           <button
-                            className="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded text-xs font-medium"
-                            disabled={attendance[s.id] === 'Excused'}
-                            onClick={() => handleMark(s.id, 'Excused')}
-                          >
-                            Excused
-                          </button>
-                          <button
-                            className="bg-gray-500 hover:bg-gray-600 text-white px-3 py-1 rounded text-xs font-medium"
-                            disabled={!attendance[s.id]}
+                            className={`${!time ? 'bg-gray-300 text-gray-500 border-gray-200 cursor-not-allowed' : 'bg-gray-500 hover:bg-gray-600 text-white'} px-3 py-1 rounded text-xs font-medium`}
+                            disabled={!attendance[getAttendanceKey(s.id)] || !time}
                             onClick={() => handleUnmark(s.id)}
                           >
                             Unmark
@@ -268,16 +320,15 @@ export default function TeacherAttendancePage() {
             </div>
 
             <style>{`
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(20px);}
-          to { opacity: 1; transform: none;}
-        }
-        .animate-fadeIn { animation: fadeIn 0.2s ease; }
-      `}</style>
+              @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(20px);}
+                to { opacity: 1; transform: none;}
+              }
+              .animate-fadeIn { animation: fadeIn 0.2s ease; }
+            `}</style>
           </div>
         </div>
       )}
-
     </div>
   );
 }

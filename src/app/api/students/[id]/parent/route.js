@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-// PUT: Link parentId to student
+// PUT /api/students/:id/parent
 export async function PUT(request, { params }) {
   const { id } = await params;
   const { parentId } = await request.json();

@@ -20,6 +20,7 @@ function gradeToNumber(grade) {
   return map[grade.trim().toUpperCase()] ?? null;
 }
 
+// GET /api/admin/reports
 export async function GET(req) {
   const url = new URL(req.url);
   const classId = url.searchParams.get('classId');
@@ -61,7 +62,6 @@ export async function GET(req) {
       const student = enr.student;
       allStudents.push(student);
 
-      // Attendance
       const present = student.attendance.filter(
         (a) => a.classId === cls.id && a.status === "Present"
       ).length;
@@ -69,7 +69,6 @@ export async function GET(req) {
       const attendanceRate = total ? present / total : null;
       attendanceRecords.push({ student, class: cls, present, total, attendanceRate });
 
-      // Grades
       const grade = student.grades.find((g) => g.classId === cls.id);
       if (grade) {
         gradeValues.push({
@@ -80,22 +79,18 @@ export async function GET(req) {
         });
       }
 
-      // Assignments: fix submission logic (unique assignments submitted)
       const studentSubmissions = student.submissions.filter(
         (s) => s.assignment.classId === cls.id
       );
       const allAssignments = cls.assignments.length;
 
-      // Unique assignments submitted by this student (Set of assignmentId)
       const submittedAssignments = new Set(
         studentSubmissions.map((s) => s.assignmentId)
       );
       const submitted = submittedAssignments.size;
 
-      // Late: for each assignment, check if their earliest submission was after due date
       let late = 0;
       for (const assignmentId of submittedAssignments) {
-        // Find earliest submission for this assignment
         const submissions = studentSubmissions
           .filter((s) => s.assignmentId === assignmentId)
           .sort((a, b) => new Date(a.submittedAt) - new Date(b.submittedAt));
@@ -115,7 +110,6 @@ export async function GET(req) {
         onTime: submitted - late,
       });
 
-      // Students at Risk
       if (
         (attendanceRate !== null && attendanceRate < 0.75) ||
         (grade && gradeToNumber(grade.value) !== null && gradeToNumber(grade.value) < 2)
@@ -130,7 +124,6 @@ export async function GET(req) {
     });
   });
 
-  // Stats
   const avgAttendance = attendanceRecords.length
     ? attendanceRecords.reduce((acc, r) => acc + (r.attendanceRate || 0), 0) / attendanceRecords.length
     : null;

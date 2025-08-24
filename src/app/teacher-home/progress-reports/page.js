@@ -76,45 +76,6 @@ export default function ProgressReportsDashboard() {
             .finally(() => setLoading(false));
     }, [selectedClassId, selectedStudentId]);
 
-    // Export PDF
-    async function handleExportPDF() {
-        setExporting(true);
-        try {
-            const jsPDFModule = await import('jspdf');
-            const html2canvas = (await import('html2canvas')).default;
-            const jsPDF = jsPDFModule.jsPDF;
-
-            const element = reportRef.current;
-            if (!element) {
-                alert("Report DOM not ready for export!");
-                setExporting(false);
-                return;
-            }
-            console.log('Exporting element:', element);
-
-            const canvas = await html2canvas(element, { scale: 2, useCORS: true });
-            console.log('Canvas generated:', canvas);
-
-            const imgData = canvas.toDataURL('image/png');
-            const pdf = new jsPDF({
-                orientation: 'portrait',
-                unit: 'pt',
-                format: 'a4',
-            });
-            const pageWidth = pdf.internal.pageSize.getWidth();
-            const imgWidth = pageWidth - 40;
-            const imgHeight = (canvas.height * imgWidth) / canvas.width;
-            pdf.addImage(imgData, 'PNG', 20, 20, imgWidth, imgHeight, undefined, 'FAST');
-            pdf.save(
-                `progress-report-${report.student.name.replace(/\s+/g, '_')}-${report.class.name.replace(/\s+/g, '_')}.pdf`
-            );
-        } catch (e) {
-            console.log('PDF export error:', e);
-            alert('Could not export PDF. Try again. ' + (e?.message || e));
-        }
-        setExporting(false);
-    }
-
     return (
         <div className="max-w-3xl mx-auto p-4">
             <h1 className="text-2xl font-bold text-gray-900 mb-6">Progress Reports</h1>

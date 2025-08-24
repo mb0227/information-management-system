@@ -45,35 +45,42 @@ export default function StudentSidebar() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
-  // Announcement state
   const [latestAnnouncement, setLatestAnnouncement] = useState(null);
-  const [hasNewAnnouncement, setHasNewAnnouncement] = useState(false);
-  const [readIds, setReadIds] = useState(new Set());
+  const [hasUnread, setHasUnread] = useState(false);
   const [studentId, setStudentId] = useState(0);
+  const [loadingReadStatus, setLoadingReadStatus] = useState(true);
 
   useEffect(() => {
     fetchStudentId().then(id => setStudentId(id));
   }, []);
 
+  // Fetch latest announcement, then check read status
   useEffect(() => {
+    let latest = null;
     fetch('/api/announcements')
       .then(r => r.json())
       .then(data => {
         if (data.announcements && data.announcements.length > 0) {
-          const latest = data.announcements[0];
+          latest = data.announcements[0];
           setLatestAnnouncement(latest);
         }
       });
   }, []);
 
   useEffect(() => {
-    if (!studentId) return;
+    // Only try to check read status if we have both IDs
+    if (!studentId || !latestAnnouncement) return;
+    setLoadingReadStatus(true);
     fetch(`/api/students/announcements/read/${studentId}`)
       .then(r => r.json())
-      .then(data => setReadIds(new Set(data.readIds || [])));
-  }, [studentId]);
+      .then(data => {
+        const readIds = new Set(data.readIds || []);
+        setHasUnread(!readIds.has(latestAnnouncement.id));
+        setLoadingReadStatus(false);
+      });
+  }, [studentId, latestAnnouncement]);
 
-  const hasUnread = latestAnnouncement && !readIds.has(latestAnnouncement.id);
+  // const hasUnread = latestAnnouncement && !readIds.has(latestAnnouncement.id);
 
   const handleLogout = async (e) => {
     e.preventDefault();
@@ -118,7 +125,7 @@ export default function StudentSidebar() {
         </Link>
 
         {/* Announcement preview - only if there are unread */}
-        {latestAnnouncement && hasUnread && (
+        {latestAnnouncement && hasUnread && !loadingReadStatus && (
           <div className="mx-4 mt-4 mb-2 bg-gradient-to-br from-indigo-400/20 to-indigo-100/60 border-l-4 border-indigo-600 rounded-lg shadow-sm p-3 animate-fade-in">
             <div className="flex items-center gap-2 mb-1">
               <MegaphoneIcon className="h-5 w-5 text-indigo-700" />
@@ -142,6 +149,7 @@ export default function StudentSidebar() {
             </Link>
           </div>
         )}
+
 
         <nav className="flex-1 px-4 py-6">
           <ul className="space-y-2">

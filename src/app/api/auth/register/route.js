@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { hashPassword, generateToken } from '@/lib/auth';
 
+// POST /api/register/register
 export async function POST(request) {
   try {
     const url = new URL(request.url);
@@ -39,7 +40,7 @@ export async function POST(request) {
       data: {
         email,
         password: hashedPassword,
-        role: 'admin'
+        role: 'Admin'
       }
     });
 

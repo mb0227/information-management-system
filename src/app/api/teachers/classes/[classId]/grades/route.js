@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-// GET: /api/teachers/classes/[classId]/grades
+// GET: /api/teachers/classes/:classId/grades
 export async function GET(req, { params }) {
   const { classId } = await params;
   const enrollments = await prisma.enrollment.findMany({
@@ -26,12 +26,12 @@ export async function GET(req, { params }) {
   return NextResponse.json({ grades: data });
 }
 
+// PATCH: /api/teachers/classes/:classId/grades
 export async function PATCH(req, { params }) {
   const { classId } = await params;
   const { studentId, value } = await req.json();
   if (!studentId || value == null) return NextResponse.json({ error: 'Missing data' }, { status: 400 });
 
-  // Upsert grade (update if exists, else create)
   const grade = await prisma.grade.upsert({
     where: { studentId_classId: { studentId, classId: Number(classId) } },
     update: { value, gradedAt: new Date() },

@@ -14,7 +14,6 @@ export default function TeacherAssignmentsPage() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [error, setError] = useState('');
 
-  // Fetch teacher's classes on mount
   useEffect(() => {
     async function loadClasses() {
       setLoadingClasses(true);
@@ -38,7 +37,6 @@ export default function TeacherAssignmentsPage() {
     loadClasses();
   }, []);
 
-  // Fetch assignments for selected class
   useEffect(() => {
     if (!selectedClassId) {
       setAssignments([]);
@@ -53,10 +51,9 @@ export default function TeacherAssignmentsPage() {
       .finally(() => setLoadingAssignments(false));
   }, [selectedClassId, refreshKey]);
 
-  // After creating assignment, refresh assignment list
   function handleAssignmentCreated() {
     setShowForm(false);
-    setRefreshKey(k => k + 1); // triggers assignment refetch
+    setRefreshKey(k => k + 1); 
   }
 
   if (loadingClasses) return <div>Loading...</div>;
@@ -97,7 +94,7 @@ export default function TeacherAssignmentsPage() {
       )}
 
       {selectedClassId && (
-        <div className="mt-6">
+        <div className="mt-6 max-h-[350px] overflow-y-auto">
           <h2 className="font-semibold mb-2 text-lg">Assignments for selected class</h2>
           {loadingAssignments ? (
             <div>Loading assignments...</div>

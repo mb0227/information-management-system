@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-// GET /api/students/[id]/classes/schedule
+// GET /api/students/:id/classes/schedule
 export async function GET(req, { params }) {
   const { id } = await params;
 

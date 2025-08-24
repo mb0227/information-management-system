@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 
+// GET /api/auth/me
 export async function GET() {
   try {
     const cookieStore = await cookies();

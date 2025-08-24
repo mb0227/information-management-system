@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import { verifyToken, comparePassword, hashPassword } from '@/lib/auth';
 
+// POST /api/auth/change-password
 export async function POST(request) {
   try {
     const cookieStore = await cookies();

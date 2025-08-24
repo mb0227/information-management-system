@@ -1,4 +1,5 @@
 'use client';
+
 import { useState } from "react";
 
 export default function AdminAnnouncementPage() {
@@ -7,7 +8,6 @@ export default function AdminAnnouncementPage() {
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-
 
   async function handleSubmit(e) {
     e.preventDefault();

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
+// DELETE /api/classes/:id
 export async function DELETE(req, { params }) {
   try {
     const { id } = await params;
@@ -11,7 +12,7 @@ export async function DELETE(req, { params }) {
   }
 }
 
-// Allows updating class info and schedules (add, remove)
+// PATCH /api/classes/:id
 export async function PATCH(req, { params }) {
   try {
     const { id } = await params;
@@ -19,7 +20,7 @@ export async function PATCH(req, { params }) {
     if (!name || !teacherId || !room || (scheduleIds.length === 0 && !addSchedule)) {
       return NextResponse.json({ error: 'All fields and at least one schedule are required' }, { status: 400 });
     }
-    // Add new schedule if provided
+
     let newScheduleId = null;
     if (addSchedule) {
       const sch = await prisma.schedule.create({
@@ -28,7 +29,7 @@ export async function PATCH(req, { params }) {
           weekday: addSchedule.weekday,
           startTime: addSchedule.startTime,
           endTime: addSchedule.endTime,
-          class: undefined // not linked yet
+          class: undefined
         }
       });
       newScheduleId = sch.id;
@@ -36,7 +37,6 @@ export async function PATCH(req, { params }) {
     const allScheduleIds = [...scheduleIds];
     if (newScheduleId) allScheduleIds.push(newScheduleId);
 
-    // Update class and set schedules
     const updatedClass = await prisma.class.update({
       where: { id: Number(id) },
       data: {

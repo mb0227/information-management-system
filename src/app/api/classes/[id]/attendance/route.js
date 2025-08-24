@@ -1,19 +1,26 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-// GET: All attendances for a class on a specific date (optional ?date=YYYY-MM-DD)
+// GET /api/classes/:id/attendance
 export async function GET(req, { params }) {
   const { id } = await params;
   const url = new URL(req.url);
-  const dateStr = url.searchParams.get('date');
+  const dateTime = url.searchParams.get('dateTime');
+  const date = url.searchParams.get('date');
   let where = { classId: Number(id) };
-  if (dateStr) {
-    // Find attendance for this date only
-    const date = new Date(dateStr);
-    const nextDay = new Date(dateStr);
-    nextDay.setDate(date.getDate() + 1);
-    where.date = { gte: date, lt: nextDay };
+
+  if (dateTime) {
+    let dt = dateTime;
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(dt)) {
+      dt = dt + "Z";
+    }
+    where.dateTime = dt;
+  } else if (date) {
+    const start = date + "T00:00:00Z";
+    const end = date + "T23:59:59Z";
+    where.dateTime = { gte: start, lte: end };
   }
+
   try {
     const attendance = await prisma.attendance.findMany({
       where,

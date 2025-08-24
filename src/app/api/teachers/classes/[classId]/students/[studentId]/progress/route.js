@@ -1,28 +1,23 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-// GET /api/teachers/classes/[classId]/students/[studentId]/progress
 export async function GET(req, { params }) {
   const { classId, studentId } = await params;
 
-  // Fetch student details
   const student = await prisma.student.findUnique({
     where: { id: Number(studentId) },
     include: { user: true }
   });
 
-  // Fetch class and teacher details
   const classInfo = await prisma.class.findUnique({
     where: { id: Number(classId) },
     include: { teacher: { include: { user: true } } }
   });
 
-  // Fetch grade for this class
   const grade = await prisma.grade.findUnique({
     where: { studentId_classId: { studentId: Number(studentId), classId: Number(classId) } }
   });
 
-  // Attendance for this class
   const attendance = await prisma.attendance.findMany({
     where: { studentId: Number(studentId), classId: Number(classId) }
   });
@@ -30,13 +25,11 @@ export async function GET(req, { params }) {
   const presentSessions = attendance.filter(a => a.status.toLowerCase() === 'present').length;
   const attendancePercent = totalSessions ? Math.round((presentSessions / totalSessions) * 100) : 0;
 
-  // Assignments for this class
   const assignments = await prisma.assignment.findMany({
     where: { classId: Number(classId) },
     orderBy: { dueDate: 'asc' }
   });
 
-  // Submissions for these assignments by this student
   const submissions = await prisma.submission.findMany({
     where: {
       assignmentId: { in: assignments.map(a => a.id) },
@@ -44,13 +37,11 @@ export async function GET(req, { params }) {
     }
   });
 
-  // Map assignmentId -> submission
   const submissionMap = {};
   submissions.forEach(s => {
     submissionMap[s.assignmentId] = s;
   });
 
-  // Assignment statuses
   const assignmentStatuses = assignments.map(a => {
     const sub = submissionMap[a.id];
     return {

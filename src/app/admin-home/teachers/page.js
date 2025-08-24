@@ -47,7 +47,6 @@ export default function TeachersPage() {
 
   return (
     <div>
-      {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
           <AcademicCapIcon className="h-8 w-8 text-indigo-600" />
@@ -62,13 +61,12 @@ export default function TeachersPage() {
         </button>
       </div>
 
-      {/* Teachers List */}
       {loading ? (
         <div>Loading...</div>
       ) : error ? (
         <div className="text-red-500">{error}</div>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto max-h-[650px] overflow-y-auto">
           <table className="min-w-full bg-white rounded-xl shadow">
             <thead>
               <tr className="bg-gray-100 text-gray-700">
@@ -114,7 +112,6 @@ export default function TeachersPage() {
         </div>
       )}
 
-      {/* Modal for Add Teacher */}
       {modalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"

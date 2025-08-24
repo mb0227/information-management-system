@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-// GET /api/students/[id]/grades
+// GET /api/students/:id/grades
 export async function GET(req, { params }) {
   const { id } = await params;
   const grades = await prisma.grade.findMany({
@@ -14,7 +14,7 @@ export async function GET(req, { params }) {
       }
     }
   });
-  // Format for frontend
+
   const result = grades.map(g => ({
     classId: g.classId,
     className: g.class.name,

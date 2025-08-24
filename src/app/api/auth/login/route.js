@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { comparePassword, generateToken } from '@/lib/auth';
 
+// POST /api/auth/login
 export async function POST(request) {
   try {
     const { email, password } = await request.json();

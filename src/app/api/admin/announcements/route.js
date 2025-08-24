@@ -9,7 +9,7 @@ export async function POST(req) {
       return NextResponse.json({ error: "Missing fields" }, { status: 400 });
     }
     const announcement = await prisma.announcement.create({
-      data: { title, body, createdBy }
+      data: { title, body, createdAt: new Date() }
     });
     return NextResponse.json({ announcement }, { status: 201 });
   } catch (e) {

@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import fs from 'fs';
 import path from 'path';
 
+// GET /api/teachers/assignments/:id/submissions/:submissionId/download
 export async function GET(req, { params }) {
   const { submissionId } = await params;
   const submission = await prisma.submission.findUnique({

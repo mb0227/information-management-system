@@ -24,20 +24,16 @@ export default function EnrollCoursePage() {
         if (!studentData?.student?.id) return setError('Student not found');
         setStudentId(studentData.student.id);
 
-        // Get enrollments
         const resEnroll = await fetch(`/api/students/${studentData.student.id}/enrollments`);
         const enrollData = await resEnroll.json();
         setEnrollments(enrollData.enrollments || []);
 
-        // Get all classes
         const resClasses = await fetch('/api/classes');
         const classData = await resClasses.json();
         setClasses(classData.classes || []);
 
-        // Get attendance stats
         const resAtt = await fetch(`/api/students/${studentData.student.id}/class-attendance`);
         const attData = await resAtt.json();
-        // Map of classId -> stats
         const attMap = {};
         if (attData.attendance) {
           attData.attendance.forEach(a => {
@@ -52,7 +48,6 @@ export default function EnrollCoursePage() {
     fetchData();
   }, []);
 
-  // Unenroll from a class
   async function handleUnenroll(enrollmentId) {
     if (!studentId) return;
     setUnenrolling(enrollmentId);
@@ -61,7 +56,6 @@ export default function EnrollCoursePage() {
     const res = await fetch(`/api/enrollments/${enrollmentId}`, { method: 'DELETE' });
     if (res.ok) {
       setSuccess('Unenrolled successfully!');
-      // Refetch enrollments & attendance
       const resEnroll = await fetch(`/api/students/${studentId}/enrollments`);
       const enrollData = await resEnroll.json();
       setEnrollments(enrollData.enrollments || []);
@@ -82,7 +76,6 @@ export default function EnrollCoursePage() {
     setTimeout(() => setSuccess(''), 2000);
   }
 
-  // Classes not yet enrolled
   const availableClasses = classes.filter(
     c => !enrollments.some(e => e.classId === c.id)
   ).filter(
@@ -105,7 +98,6 @@ export default function EnrollCoursePage() {
     });
     if (res.ok) {
       setSuccess('Enrolled successfully!');
-      // Refetch enrollments & attendance
       const resEnroll = await fetch(`/api/students/${studentId}/enrollments`);
       const enrollData = await resEnroll.json();
       setEnrollments(enrollData.enrollments || []);
@@ -141,7 +133,7 @@ export default function EnrollCoursePage() {
       )}
       <div className="mb-8">
         <h2 className="text-lg font-semibold text-indigo-800 mb-3">Your Enrolled Courses</h2>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto max-h-[300px] overflow-y-auto">
           <table className="min-w-full bg-white rounded-xl shadow text-center">
             <thead>
               <tr className="bg-gray-100 text-gray-700">
@@ -216,7 +208,7 @@ export default function EnrollCoursePage() {
           value={search}
           onChange={e => setSearch(e.target.value)}
         />
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto max-h-[300px] overflow-y-auto">
           <table className="min-w-full bg-white rounded-xl shadow text-center">
             <thead>
               <tr className="bg-gray-100 text-gray-700">

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-// GET: For all student's classes, get total attendance marked and student's presents
+// GET /api/students/:id/class-attendance
 export async function GET(req, { params }) {
   const { id } = await params;
   try {
@@ -11,12 +11,18 @@ export async function GET(req, { params }) {
     });
     const classIds = enrollments.map(e => e.classId);
     const result = [];
+
     for (const classId of classIds) {
       const allAttendance = await prisma.attendance.findMany({
         where: { classId },
-        select: { date: true }
+        select: { dateTime: true }
       });
-      const markedDates = new Set(allAttendance.map(a => a.date.toISOString().slice(0, 10)));
+      const markedSlots = new Set(allAttendance.map(a => 
+        typeof a.dateTime === 'string'
+          ? a.dateTime
+          : a.dateTime.toISOString()
+      ));
+
       const studentPresent = await prisma.attendance.count({
         where: {
           classId,
@@ -24,14 +30,17 @@ export async function GET(req, { params }) {
           status: 'Present'
         }
       });
+
       result.push({
         classId,
-        totalMarked: markedDates.size,
+        totalMarked: markedSlots.size,
         studentPresent
       });
     }
+
     return NextResponse.json({ attendance: result });
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch attendance' }, { status: 500 });
+    console.log(error.message);
+    return NextResponse.json({ error: 'Failed to fetch attendance: ' + error.message }, { status: 500 });
   }
 }

@@ -178,7 +178,7 @@ export default function StudentAssignmentsPage() {
       )}
 
       {selectedClassId && (
-        <table className="min-w-full bg-white rounded-xl shadow">
+        <table className="min-w-full max-h-[650px] overflow-y-auto bg-white rounded-xl shadow">
           <thead>
             <tr className="bg-gray-100 text-gray-700">
               <th className="p-3 text-left">Title</th>

@@ -8,14 +8,20 @@ export default function SchedulesPage() {
   const [showAdd, setShowAdd] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [deletingId, setDeletingId] = useState(null);
+  const [deletingAll, setDeletingAll] = useState(false);
   const modalRef = useRef(null);
 
   useEffect(() => {
+    fetchSchedules();
+  }, []);
+
+  function fetchSchedules() {
+    setLoading(true);
     fetch('/api/schedules').then(res => res.json()).then(data => {
       setSchedules(data.schedules || []);
       setLoading(false);
     });
-  }, []);
+  }
 
   async function addSchedule(form, setError) {
     const res = await fetch('/api/schedules', {
@@ -47,7 +53,6 @@ export default function SchedulesPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, [showAdd]);
 
-  // Delete schedule
   async function handleDelete(id) {
     if (!window.confirm('Are you sure you want to delete this schedule?')) return;
     setDeletingId(id);
@@ -60,20 +65,41 @@ export default function SchedulesPage() {
     setDeletingId(null);
   }
 
+  async function handleDeleteAll() {
+    if (!window.confirm('Delete ALL schedules? This cannot be undone. All the classes linked with this schedule will be unlinked.')) return;
+    setDeletingAll(true);
+    const res = await fetch('/api/schedules', { method: 'DELETE' });
+    if (res.ok) {
+      setSchedules([]);
+      setSuccessMsg('All schedules deleted!');
+      setTimeout(() => setSuccessMsg(''), 1800);
+    }
+    setDeletingAll(false);
+  }
+
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Manage Schedules</h1>
-        <button className="bg-indigo-600 text-white px-4 py-2 rounded shadow" onClick={() => setShowAdd(true)}>
-          Add Schedule
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            className="bg-red-100 border border-red-300 text-red-700 px-4 py-2 rounded shadow hover:bg-red-200 transition"
+            onClick={handleDeleteAll}
+            disabled={deletingAll}
+            title="Delete all schedules"
+          >
+            {deletingAll ? 'Deleting All...' : 'Delete All'}
+          </button>
+          <button className="bg-indigo-600 text-white px-4 py-2 rounded shadow ml-2" onClick={() => setShowAdd(true)}>
+            Add Schedule
+          </button>
+        </div>
       </div>
       {successMsg && (
         <div className="mb-4 p-3 rounded bg-green-50 text-green-700 font-medium w-full text-center shadow-sm border border-green-200">
           {successMsg}
         </div>
       )}
-      {/* Modal for Add Schedule */}
       {showAdd && (
         <div
           className="fixed inset-0 z-40 flex items-center justify-center bg-black/30"
@@ -107,7 +133,7 @@ export default function SchedulesPage() {
           `}</style>
         </div>
       )}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto max-h-[650px] overflow-y-auto">
         <table className="min-w-full bg-white rounded-xl shadow">
           <thead>
             <tr className="bg-gray-100 text-gray-700">

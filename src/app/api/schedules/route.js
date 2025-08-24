@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-// GET all schedules
+// GET /api/schedules
 export async function GET() {
   try {
     const schedules = await prisma.schedule.findMany({ include: { classes: true } });
@@ -12,7 +12,7 @@ export async function GET() {
   }
 }
 
-// POST new schedule
+// POST /api/schedules
 export async function POST(request) {
   try {
     const { term, weekday, startTime, endTime } = await request.json();
@@ -24,5 +24,23 @@ export async function POST(request) {
   } catch (error) {
     console.error('Error creating schedule:', error);
     return NextResponse.json({ error: 'Failed to create schedule' }, { status: 500 });
+  }
+}
+
+// DELETE /api/schedules
+export async function DELETE() {
+  try {
+    const allClasses = await prisma.class.findMany({ select: { id: true } });
+    for (const cls of allClasses) {
+      await prisma.class.update({
+        where: { id: cls.id },
+        data: { schedules: { set: [] } }
+      });
+    }
+    const deleted = await prisma.schedule.deleteMany({});
+    return NextResponse.json({ deleted: deleted.count });
+  } catch (error) {
+    console.error('Error deleting all schedules:', error);
+    return NextResponse.json({ error: 'Failed to delete all schedules' }, { status: 500 });
   }
 }

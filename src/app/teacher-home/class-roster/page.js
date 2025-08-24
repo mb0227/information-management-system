@@ -12,7 +12,6 @@ export default function TeacherClassRosterPage() {
   const [loadingStudents, setLoadingStudents] = useState(false);
   const [error, setError] = useState('');
 
-  // Get teacherId from auth (/api/auth/me), then fetch teacher by userId
   useEffect(() => {
     async function fetchData() {
       try {
@@ -37,7 +36,6 @@ export default function TeacherClassRosterPage() {
     fetchData();
   }, []);
 
-  // Fetch students for a class
   async function openRoster(c) {
     setSelectedClass(c);
     setModalOpen(true);
@@ -147,7 +145,7 @@ export default function TeacherClassRosterPage() {
             ) : students.length === 0 ? (
               <div className="text-gray-400 py-8 text-center">No students enrolled in this class.</div>
             ) : (
-              <div className="overflow-x-auto max-h-96">
+              <div className="overflow-x-auto max-h-[200px] overflow-y-auto">
                 <table className="min-w-full bg-white rounded-xl shadow">
                   <thead>
                     <tr className="bg-gray-100 text-gray-700">

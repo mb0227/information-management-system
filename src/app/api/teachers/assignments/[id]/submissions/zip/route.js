@@ -5,6 +5,7 @@ import fs from 'fs';
 import path from 'path';
 import { PassThrough } from 'stream';
 
+// GET /api/teachers/assignments/:id/submissions/zip
 export async function GET(req, { params }) {
   const { id } = params;
   const submissions = await prisma.submission.findMany({

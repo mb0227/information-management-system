@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-// GET /api/teachers/assignments/[id]/submissions
+// GET /api/teachers/assignments/:id/submissions
 export async function GET(req, { params }) {
   const { id } = params;
   const submissions = await prisma.submission.findMany({

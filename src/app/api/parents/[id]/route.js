@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-// GET one parent
+// GET /api/parents/:id
 export async function GET(_, { params }) {
   const { id } = await params;
   try {
@@ -16,7 +16,7 @@ export async function GET(_, { params }) {
   }
 }
 
-// PUT: update parent (optionally add more fields)
+// PUT /api/parents/:id
 export async function PUT(request, { params }) {
   const { id } = await params;
   const { name, contactInfo, email } = await request.json();
@@ -36,7 +36,7 @@ export async function PUT(request, { params }) {
   }
 }
 
-// DELETE: delete parent (and user)
+// DELETE /api/parents/:id
 export async function DELETE(_, { params }) {
   const { id } = await params;
   try {

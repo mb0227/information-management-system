@@ -18,7 +18,6 @@ const gradePoints = {
 };
 
 export default function ManageGradesPage() {
-  // Your existing state...
   const [classes, setClasses] = useState([]);
   const [selectedClassId, setSelectedClassId] = useState('');
   const [students, setStudents] = useState([]);
@@ -64,7 +63,6 @@ export default function ManageGradesPage() {
       .then(r => r.json())
       .then(data => {
         setStudents(data.grades || []);
-        // Make editable grades map for input fields
         const gradesMap = {};
         (data.grades || []).forEach(g => {
           gradesMap[g.studentId] = g.grade ?? '';
@@ -79,7 +77,6 @@ export default function ManageGradesPage() {
   function handleGradeChange(studentId, value) {
     setGrades(prev => ({ ...prev, [studentId]: value }));
   }
-
 
   // Handle grade selection change
   function handleGradeChange(studentId, value) {
@@ -148,7 +145,7 @@ export default function ManageGradesPage() {
       )}
 
       {selectedClassId && (
-        <table className="min-w-full bg-white rounded-xl shadow">
+        <table className="min-w-full max-h-[650px] overflow-y-auto bg-white rounded-xl shadow">
           <thead>
             <tr className="bg-gray-100 text-gray-700">
               <th className="p-3 text-left">Student</th>

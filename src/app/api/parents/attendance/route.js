@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import { verifyToken } from '@/lib/auth';
 
+// GET /api/parents/attendance
 export async function GET() {
   try {
     const cookieStore = await cookies();
@@ -40,7 +41,7 @@ export async function GET() {
       attendance: student.attendance.map(a => ({
         classId: a.classId,
         className: a.class.name,
-        date: a.date,
+        dateTime: a.dateTime,
         status: a.status
       }))
     }));

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-// POST: enroll a student in a class
+// POST /api/enrollments
 export async function POST(req) {
   try {
     const { studentId, classId } = await req.json();

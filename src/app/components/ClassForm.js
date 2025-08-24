@@ -12,8 +12,13 @@ export default function ClassForm({
   const [form, setForm] = useState(initial);
   const [error, setError] = useState('');
   const [scheduleSearch, setScheduleSearch] = useState('');
+  const [teacherSearch, setTeacherSearch] = useState('');
+  
+  const filteredTeachers = teachers.filter(t =>
+  `${t.name} ${t.user.email}`.toLowerCase().includes(teacherSearch.toLowerCase())
+  );
 
-  // Only sync initial.scheduleIds when initial changes (not on every render)
+
   useEffect(() => {
     setForm(f => ({
       ...f,
@@ -22,7 +27,6 @@ export default function ClassForm({
       room: initial.room || '',
       scheduleIds: initial.scheduleIds || [],
     }));
-    // eslint-disable-next-line
   }, [initial.name, initial.teacherId, initial.room, JSON.stringify(initial.scheduleIds)]);
 
   function handleChange(e) {
@@ -67,57 +71,86 @@ export default function ClassForm({
 
   return (
     <form onSubmit={handleSubmit} className="bg-white p-6 rounded-xl shadow flex flex-col gap-4 max-w-md mx-auto">
-      
-      {/* Class Name */}
+
       <div>
         <label className="block text-sm font-medium mb-1">Class Name</label>
-        <input 
-          name="name" 
-          value={form.name} 
-          onChange={handleChange} 
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" 
+        <input
+          name="name"
+          value={form.name}
+          onChange={handleChange}
+          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
         />
       </div>
 
-      {/* Teacher */}
       <div>
         <label className="block text-sm font-medium mb-1">Teacher</label>
+
+        {/* Teacher search input */}
         <input
-          list="teachers"
-          placeholder="Search or select a teacher"
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          onChange={e => handleTeacherSelect(e.target.value)}
-          defaultValue={
+          type="text"
+          placeholder="Search teacher..."
+          value={
             form.teacherId
               ? (teachers.find(t => t.id === form.teacherId)
                 ? `${teachers.find(t => t.id === form.teacherId).name} (${teachers.find(t => t.id === form.teacherId).user.email})`
                 : '')
               : ''
           }
+          onChange={e => setForm({ ...form, teacherId: '' }) || setTeacherSearch(e.target.value)}
+          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-2"
         />
-        <datalist id="teachers">
-          {teachers.map(t => (
-            <option key={t.id} value={`${t.name} (${t.user.email})`} />
-          ))}
-        </datalist>
+
+        {/* List of matching teachers */}
+        <div className="max-h-30 overflow-y-auto border border-gray-300 rounded-md p-2 bg-gray-50">
+          {filteredTeachers.length === 0 ? (
+            <div className="text-gray-400 text-sm text-center py-2">No matching teachers.</div>
+          ) : (
+            <div className="space-y-1">
+              {filteredTeachers.map(t => {
+                const isSelected = form.teacherId === t.id;
+                return (
+                  <div
+                    key={t.id}
+                    className={`flex items-center gap-2 p-2 rounded cursor-pointer text-sm transition-colors ${isSelected
+                        ? 'bg-indigo-100 text-indigo-900'
+                        : 'hover:bg-gray-100'
+                      }`}
+                    onClick={() => setForm({ ...form, teacherId: t.id })}
+                  >
+                    <div className={`w-4 h-4 border-2 rounded flex items-center justify-center ${isSelected
+                        ? 'bg-indigo-600 border-indigo-600'
+                        : 'border-gray-300'
+                      }`}>
+                      {isSelected && (
+                        <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                      )}
+                    </div>
+                    <span className="flex-1">
+                      {t.name} ({t.user.email})
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Room */}
       <div>
         <label className="block text-sm font-medium mb-1">Room</label>
-        <input 
-          name="room" 
-          value={form.room} 
-          onChange={handleChange} 
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" 
+        <input
+          name="room"
+          value={form.room}
+          onChange={handleChange}
+          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
         />
       </div>
 
-      {/* Schedules Multi-Select */}
       <div>
         <label className="block text-sm font-medium mb-1">Schedules</label>
 
-        {/* Search Input */}
         <input
           type="text"
           placeholder="Search schedule..."
@@ -126,7 +159,6 @@ export default function ClassForm({
           className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-2"
         />
 
-        {/* Selected Schedules Display */}
         {form.scheduleIds.length > 0 && (
           <div className="mb-2 p-2 bg-indigo-50 rounded-md">
             <div className="text-xs font-medium text-indigo-700 mb-1">Selected ({form.scheduleIds.length}):</div>
@@ -143,8 +175,7 @@ export default function ClassForm({
           </div>
         )}
 
-        {/* Schedule Options */}
-        <div className="max-h-40 overflow-y-auto border border-gray-300 rounded-md p-2 bg-gray-50">
+        <div className="max-h-30 overflow-y-auto border border-gray-300 rounded-md p-2 bg-gray-50">
           {filteredSchedules.length === 0 ? (
             <div className="text-gray-400 text-sm text-center py-2">No matching schedules.</div>
           ) : (
@@ -154,18 +185,16 @@ export default function ClassForm({
                 return (
                   <div
                     key={s.id}
-                    className={`flex items-center gap-2 p-2 rounded cursor-pointer text-sm transition-colors ${
-                      isSelected 
-                        ? 'bg-indigo-100 text-indigo-900' 
+                    className={`flex items-center gap-2 p-2 rounded cursor-pointer text-sm transition-colors ${isSelected
+                        ? 'bg-indigo-100 text-indigo-900'
                         : 'hover:bg-gray-100'
-                    }`}
+                      }`}
                     onClick={() => handleScheduleChange(s.id)}
                   >
-                    <div className={`w-4 h-4 border-2 rounded flex items-center justify-center ${
-                      isSelected 
-                        ? 'bg-indigo-600 border-indigo-600' 
+                    <div className={`w-4 h-4 border-2 rounded flex items-center justify-center ${isSelected
+                        ? 'bg-indigo-600 border-indigo-600'
                         : 'border-gray-300'
-                    }`}>
+                      }`}>
                       {isSelected && (
                         <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
@@ -183,10 +212,8 @@ export default function ClassForm({
         </div>
       </div>
 
-      {/* Error */}
       {error && <div className="text-red-500 text-sm">{error}</div>}
 
-      {/* Submit */}
       <button
         type="submit"
         className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded mt-2 transition disabled:opacity-50"

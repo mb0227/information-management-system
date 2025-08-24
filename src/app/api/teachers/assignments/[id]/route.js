@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-// GET /api/teacher/assignments/[id]
+// GET /api/teachers/assignments/:id
 export async function GET(req, { params }) {
   const { id } = await params;
   const assignment = await prisma.assignment.findUnique({
@@ -18,7 +18,7 @@ export async function GET(req, { params }) {
   return NextResponse.json({ assignment });
 }
 
-// DELETE /api/teacher/assignments/[id]
+// DELETE /api/teachers/assignments/:id
 export async function DELETE(req, { params }) {
   const { id } = await params;
   await prisma.assignment.delete({ where: { id: Number(id) } });

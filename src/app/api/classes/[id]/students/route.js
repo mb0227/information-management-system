@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-// GET: students enrolled in class (with user info)
+// GET /api/classes/:id/students
 export async function GET(req, { params }) {
   const { id } = await params;
   try {
@@ -13,7 +13,6 @@ export async function GET(req, { params }) {
         }
       }
     });
-    // Return just the students array for easier frontend usage
     const students = enrollments.map(e => e.student);
     return NextResponse.json({ students });
   } catch (error) {

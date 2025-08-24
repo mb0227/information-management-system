@@ -46,7 +46,7 @@ export default function ParentAttendancePage() {
                 {child.attendance.map((a, idx) => (
                   <tr key={a.classId + '-' + a.date + '-' + idx} className="hover:bg-indigo-50">
                     <td className="p-2">{a.className}</td>
-                    <td className="p-2 text-xs text-gray-500">{new Date(a.date).toLocaleDateString()}</td>
+                    <td className="p-2 text-xs text-gray-500">{new Date(a.dateTime).toLocaleDateString()}</td>
                     <td className={`p-2 font-bold ${a.status === 'Present' ? 'text-green-700' : a.status === 'Absent' ? 'text-red-600' : 'text-yellow-600'}`}>
                       {a.status}
                     </td>

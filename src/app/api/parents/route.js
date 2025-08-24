@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { hashPassword } from '@/lib/auth';
 
-// GET: List all parents
+// GET /api/parents
 export async function GET() {
   try {
     const parents = await prisma.parent.findMany({
@@ -14,7 +14,7 @@ export async function GET() {
   }
 }
 
-// POST: Add new parent + user
+// POST /api/parents
 export async function POST(request) {
   try {
     const { name, contactInfo, email, password } = await request.json();

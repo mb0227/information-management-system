@@ -18,23 +18,6 @@ model User {
   parent   Parent?
 }
 
-model Student {
-  id             Int      @id @default(autoincrement())
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId         Int      @unique
-  name           String
-  contactInfo    String
-  enrollmentStatus String
-  parent         Parent?   @relation(fields: [parentId], references: [id])
-  parentId       Int?
-
-  enrollments    Enrollment[]
-  submissions    Submission[]
-  grades         Grade[]
-  attendance     Attendance[]
-  announcementReads AnnouncementRead[] 
-}
-
 model Teacher {
   id           Int      @id @default(autoincrement())
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -45,9 +28,26 @@ model Teacher {
   classes      Class[]
 }
 
+model Student {
+  id               Int      @id @default(autoincrement())
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId           Int      @unique
+  name             String
+  contactInfo      String
+  enrollmentStatus String
+  parent           Parent?  @relation(fields: [parentId], references: [id], onDelete: SetNull)
+  parentId         Int?
+
+  enrollments      Enrollment[]
+  submissions      Submission[]
+  grades           Grade[]
+  attendance       Attendance[]
+  announcementReads AnnouncementRead[] 
+}
+
 model Parent {
   id           Int      @id @default(autoincrement())
-  user         User     @relation(fields: [userId], references: [id])
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId       Int      @unique
   name         String
   contactInfo  String
@@ -58,11 +58,11 @@ model Parent {
 model Class {
   id         Int        @id @default(autoincrement())
   name       String
-  teacher    Teacher    @relation(fields: [teacherId], references: [id])
+  teacher    Teacher    @relation(fields: [teacherId], references: [id], onDelete: Cascade)
   teacherId  Int
   room       String
 
-  schedules  Schedule[] // Many-to-many
+  schedules   Schedule[] 
   enrollments Enrollment[]
   assignments Assignment[]
   attendance  Attendance[]
@@ -81,15 +81,15 @@ model Schedule {
 
 model Enrollment {
   id        Int      @id @default(autoincrement())
-  student   Student  @relation(fields: [studentId], references: [id])
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
   studentId Int
-  class     Class    @relation(fields: [classId], references: [id])
+  class     Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
   classId   Int
 }
 
 model Assignment {
   id          Int          @id @default(autoincrement())
-  class       Class        @relation(fields: [classId], references: [id])
+  class       Class        @relation(fields: [classId], references: [id], onDelete: Cascade)
   classId     Int
   title       String
   description String
@@ -102,9 +102,9 @@ model Assignment {
 
 model Submission {
   id           Int        @id @default(autoincrement())
-  assignment   Assignment @relation(fields: [assignmentId], references: [id])
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
   assignmentId Int
-  student      Student    @relation(fields: [studentId], references: [id])
+  student      Student    @relation(fields: [studentId], references: [id], onDelete: Cascade)
   studentId    Int
   submittedAt  DateTime   @default(now())
   fileUrl      String?
@@ -113,9 +113,9 @@ model Submission {
 
 model Grade {
   id        Int      @id @default(autoincrement())
-  student   Student  @relation(fields: [studentId], references: [id])
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
   studentId Int
-  class     Class    @relation(fields: [classId], references: [id])
+  class     Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
   classId   Int
   value     String
   gradedAt  DateTime
@@ -125,14 +125,14 @@ model Grade {
 
 model Attendance {
   id        Int      @id @default(autoincrement())
-  student   Student  @relation(fields: [studentId], references: [id])
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
   studentId Int
-  class     Class    @relation(fields: [classId], references: [id])
+  class     Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
   classId   Int
-  date      DateTime
+  dateTime  DateTime  
   status    String
 
-  @@unique([studentId, classId, date])
+  @@unique([studentId, classId, dateTime]) 
 }
 
 model Announcement {
@@ -143,7 +143,6 @@ model Announcement {
 
   reads      AnnouncementRead[]
 }
-
 
 model AnnouncementRead {
   id             Int          @id @default(autoincrement())

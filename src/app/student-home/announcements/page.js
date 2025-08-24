@@ -79,7 +79,7 @@ export default function StudentAnnouncementsPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto p-6">
+    <div className="max-w-2xl mx-auto p-6 max-h-[620px] overflow-y-auto">
       <div className="flex items-center gap-2 mb-4">
         <MegaphoneIcon className="h-7 w-7 text-indigo-600" />
         <h1 className="text-2xl font-bold text-indigo-700">Announcements</h1>

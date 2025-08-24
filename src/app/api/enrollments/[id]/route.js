@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-// DELETE: Unenroll a student from a class by enrollment id
+// DELETE /api/enrollments/:id
 export async function DELETE(req, { params }) {
   const { id } = await params;
   try {

@@ -129,7 +129,7 @@ export default function ManageParentsPage() {
         </div>
       )}
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto max-h-[640px] overflow-y-auto">
         <table className="min-w-full bg-white rounded-xl shadow">
           <thead>
             <tr className="bg-gray-100 text-gray-700">

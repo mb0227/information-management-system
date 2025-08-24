@@ -49,7 +49,6 @@ export default function AdminSidebar() {
         <Bars3Icon className="h-6 w-6 text-indigo-700" />
       </button>
 
-      {/* Sidebar */}
       <aside
         className={`
           fixed top-0 left-0 z-30 h-full w-64 bg-white border-r border-gray-200 shadow-sm
@@ -58,14 +57,12 @@ export default function AdminSidebar() {
           md:translate-x-0 md:static md:block
         `}
       >
-        {/* Close button on mobile */}
         <div className="md:hidden flex justify-end p-4">
           <button onClick={() => setOpen(false)} aria-label="Close sidebar">
             <XMarkIcon className="h-6 w-6 text-gray-700" />
           </button>
         </div>
 
-        {/* Header */}
         <Link href="/admin-home">
           <div className="px-6 py-6 border-b border-gray-200 flex items-center cursor-pointer">
             <AcademicCapIcon className="h-8 w-8 text-indigo-600 mr-2" />
@@ -109,7 +106,6 @@ export default function AdminSidebar() {
         </nav>
       </aside>
 
-      {/* Overlay for mobile */}
       {open && (
         <div
           className="fixed inset-0 bg-black/30 z-20 md:hidden"

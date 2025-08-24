@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
+// GET /api/teachers/:id
 export async function GET(_, { params }) {
   const { id } = await params;
   try {
@@ -15,7 +16,7 @@ export async function GET(_, { params }) {
   }
 }
 
-// Update Teacher and their User email/contact/name
+// PUT /api/teachers/:id
 export async function PUT(request, { params }) {
   const { id } = await params;
   const { name, contactInfo, email } = await request.json();
