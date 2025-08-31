@@ -5,7 +5,6 @@ import { AdminPDFExportButton } from './AdminPDFReport';
 
 const COLORS = ['#6366f1', '#10b981', '#f59e42', '#ef4444', '#eab308', '#d946ef', '#0ea5e9', '#a3e635'];
 
-// Stat widgets (icon + big number)
 function StatCard({ title, value, icon, highlight }) {
     return (
         <div className={`flex flex-col items-center p-4 rounded-lg shadow ${highlight ? 'bg-yellow-100' : 'bg-white'} hover:bg-indigo-50`}>
@@ -46,8 +45,6 @@ export default function AdminReportsPage() {
         }
     }
 
-    // --- Data for Graphs ---
-    // Grade Distribution Pie
     const gradeDist = (() => {
         if (!report) return [];
         const count = {};
@@ -64,7 +61,6 @@ export default function AdminReportsPage() {
         return Object.entries(count).map(([grade, cnt]) => ({ grade, count: cnt }));
     })();
 
-    // Attendance Chart
     const attendanceDist = (() => {
         if (!report) return [];
         let buckets = { "90-100%": 0, "80-89%": 0, "70-79%": 0, "<70%": 0 };
@@ -77,7 +73,6 @@ export default function AdminReportsPage() {
         return Object.entries(buckets).map(([range, count]) => ({ range, count }));
     })();
 
-    // Submission Rate (Bar per class)
     const submissionPerClass = (() => {
         if (!report) return [];
         return report.classes.map(cls => {
@@ -121,7 +116,6 @@ export default function AdminReportsPage() {
             {error && <div className="text-red-600 mb-2">{error}</div>}
             {report && (
                 <div className="space-y-10">
-                    {/* Stat Widgets */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
                         <StatCard title="Students" value={report.summary.totalStudents} icon="👨‍🎓" />
                         <StatCard title="Teachers" value={report.summary.totalTeachers} icon="👩‍🏫" />
@@ -133,7 +127,6 @@ export default function AdminReportsPage() {
                         <StatCard title="Worst Class" value={report.summary.worstClass ? `${report.summary.worstClass.name}` : "-"} icon="⚠️" />
                     </div>
 
-                    {/* Grade Distribution Pie */}
                     <div className="bg-white rounded-lg shadow-lg p-4">
                         <div className="font-semibold text-lg mb-4 text-indigo-700">Grade Distribution</div>
                         <ResponsiveContainer width="100%" height={240}>
@@ -149,7 +142,6 @@ export default function AdminReportsPage() {
                         </ResponsiveContainer>
                     </div>
 
-                    {/* Attendance Distribution Bar */}
                     <div className="bg-white rounded-lg shadow-lg p-4">
                         <div className="font-semibold text-lg mb-4 text-indigo-700">At-Risk Students Attendance</div>
                         <ResponsiveContainer width="100%" height={220}>
@@ -162,7 +154,6 @@ export default function AdminReportsPage() {
                         </ResponsiveContainer>
                     </div>
 
-                    {/* Submission Rate Bar */}
                     <div className="bg-white rounded-lg shadow-lg p-4">
                         <div className="font-semibold text-lg mb-4 text-indigo-700">Assignment Submission Rate (per class)</div>
                         <ResponsiveContainer width="100%" height={260}>
@@ -175,7 +166,6 @@ export default function AdminReportsPage() {
                         </ResponsiveContainer>
                     </div>
 
-                    {/* Best/Worst Class Cards */}
                     <div className="flex flex-wrap gap-6 justify-center">
                         <div className="bg-indigo-100 rounded-lg shadow-md p-6 w-60 flex flex-col items-center">
                             <span className="text-4xl mb-2">🏆</span>
@@ -191,7 +181,6 @@ export default function AdminReportsPage() {
                         </div>
                     </div>
 
-                    {/* Top Students Badges */}
                     <div className="bg-indigo-50 rounded-lg p-4 flex flex-wrap gap-3">
                         <div className="font-semibold text-lg mb-3 text-indigo-800 w-full">Top Students</div>
                         {report.summary.topStudents.map(s => (
@@ -201,7 +190,6 @@ export default function AdminReportsPage() {
                         ))}
                     </div>
                     
-                    {/* At Risk Students */}
                     <div className="bg-yellow-50 rounded-lg p-4">
                         <div className="flex items-center justify-between">
                             <div className="font-semibold text-lg text-yellow-800">

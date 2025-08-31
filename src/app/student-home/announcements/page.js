@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { MegaphoneIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 
-// Helper to fetch studentId from current user session
 async function fetchStudentId() {
   try {
     const resUser = await fetch('/api/auth/me');
@@ -25,12 +24,10 @@ export default function StudentAnnouncementsPage() {
   const [readIds, setReadIds] = useState(new Set());
   const [marking, setMarking] = useState(false);
 
-  // Fetch student ID on mount (async)
   useEffect(() => {
     fetchStudentId().then(id => setStudentId(id));
   }, []);
 
-  // Fetch all announcements
   useEffect(() => {
     fetch('/api/announcements')
       .then(r => r.json())
@@ -38,7 +35,6 @@ export default function StudentAnnouncementsPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  // Fetch read announcements for this student, only after studentId is set
   useEffect(() => {
     if (!studentId) return;
     fetch(`/api/students/announcements/read/${studentId}`)
@@ -46,7 +42,6 @@ export default function StudentAnnouncementsPage() {
       .then(data => setReadIds(new Set(data.readIds || [])));
   }, [studentId]);
 
-  // Handler: Mark as read
   async function markAsRead(announcementId) {
     if (!studentId) return;
     setMarking(true);
@@ -59,7 +54,6 @@ export default function StudentAnnouncementsPage() {
     setMarking(false);
   }
 
-  // Handler: Mark all as read
   async function markAllAsRead() {
     if (!studentId) return;
     setMarking(true);

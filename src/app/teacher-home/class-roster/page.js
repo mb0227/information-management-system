@@ -109,7 +109,6 @@ export default function TeacherClassRosterPage() {
         </div>
       )}
 
-      {/* Roster Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={closeModal}>
           <div

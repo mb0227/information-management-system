@@ -12,7 +12,6 @@ export async function POST(req) {
     if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(dt)) {
       dt = dt + "Z";
     }
-    // Validate final format
     if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(dt)) {
       return NextResponse.json({ error: 'Invalid date/time format, please use YYYY-MM-DDTHH:mm:ss' }, { status: 400 });
     }

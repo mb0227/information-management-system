@@ -15,7 +15,7 @@ export default function ParentAttendancePage() {
   }, []);
 
   return (
-    <div className="max-w-3xl mx-auto p-8">
+    <div className="max-w-3xl mx-auto p-8 max-h-[650px] overflow-y-auto">
       <h1 className="text-2xl font-bold text-indigo-700 mb-6 flex items-center gap-2">
         <CalendarDaysIcon className="h-7 w-7 text-indigo-600" />
         View Child's Attendance
@@ -34,7 +34,7 @@ export default function ParentAttendancePage() {
           {child.attendance.length === 0 ? (
             <div className="text-gray-600 ml-2">No attendance records yet.</div>
           ) : (
-            <table className="min-w-full bg-white rounded shadow border">
+            <table className="min-w-full max-h-[650px] overflow-y-auto bg-white rounded shadow border">
               <thead>
                 <tr className="bg-indigo-50 text-indigo-800">
                   <th className="p-2 text-left">Class</th>

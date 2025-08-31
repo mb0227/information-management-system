@@ -85,7 +85,6 @@ export default function ClassForm({
       <div>
         <label className="block text-sm font-medium mb-1">Teacher</label>
 
-        {/* Teacher search input */}
         <input
           type="text"
           placeholder="Search teacher..."
@@ -100,7 +99,6 @@ export default function ClassForm({
           className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-2"
         />
 
-        {/* List of matching teachers */}
         <div className="max-h-30 overflow-y-auto border border-gray-300 rounded-md p-2 bg-gray-50">
           {filteredTeachers.length === 0 ? (
             <div className="text-gray-400 text-sm text-center py-2">No matching teachers.</div>

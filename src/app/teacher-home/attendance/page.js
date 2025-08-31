@@ -4,10 +4,8 @@ import { useEffect, useState } from 'react';
 
 function normalizeDateTime(dateTime) {
   if (!dateTime) return '';
-  // Handles both Date or string with ms
   let d = typeof dateTime === 'string' ? new Date(dateTime) : dateTime;
   if (isNaN(d)) return '';
-  // Get 'YYYY-MM-DDTHH:mm:ssZ'
   return d.toISOString().replace('.000', '');
 }
 
@@ -25,7 +23,6 @@ export default function TeacherAttendancePage() {
   const [error, setError] = useState('');
   const [schedule, setSchedule] = useState([]);
 
-  // Fetch teacher info and classes
   useEffect(() => {
     async function fetchData() {
       try {
@@ -54,7 +51,6 @@ export default function TeacherAttendancePage() {
     fetchData();
   }, []);
 
-  // Fetch attendance for a given class, date, and time (if set)
     async function fetchAttendanceForSlot(c, d, t) {
     let url = `/api/classes/${c.id}/attendance`;
     if (t) {
@@ -66,7 +62,6 @@ export default function TeacherAttendancePage() {
     const attData = await resA.json();
     const attendanceMap = {};
     (attData.attendance || []).forEach(a => {
-      // Normalize dateTime so keys match
       const key = `${a.studentId}_${normalizeDateTime(a.dateTime)}`;
       attendanceMap[key] = a.status;
     });
@@ -75,11 +70,9 @@ export default function TeacherAttendancePage() {
 
   function getAttendanceKey(studentId) {
     if (!time) return null;
-    // Must match backend normalization
     return `${studentId}_${date}T${time}:00Z`;
   }
 
-  // Open modal and fetch students + attendance for the date (no time yet)
   async function openAttendanceModal(c) {
     setSelectedClass(c);
     setModalOpen(true);
@@ -89,7 +82,6 @@ export default function TeacherAttendancePage() {
       const res = await fetch(`/api/classes/${c.id}/students`);
       const data = await res.json();
       setStudents(data.students || []);
-      // Fetch attendance for the date only (time not picked yet)
       await fetchAttendanceForSlot(c, date, "");
     } catch (e) {
       setError('Failed to load students or attendance');
@@ -99,12 +91,10 @@ export default function TeacherAttendancePage() {
     setLoadingStudents(false);
   }
 
-  // When modal is open and date or time changes, fetch attendance for the new slot
   useEffect(() => {
     if (modalOpen && selectedClass) {
       fetchAttendanceForSlot(selectedClass, date, time);
     }
-    // eslint-disable-next-line
   }, [date, time, modalOpen, selectedClass]);
 
   function closeModal() {
@@ -134,7 +124,6 @@ export default function TeacherAttendancePage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ studentId, classId, dateTime: isoString, status })
     });
-    // Refetch after marking so UI updates (don't setAttendance directly)
     await fetchAttendanceForSlot(selectedClass, date, time);
   }
 
@@ -151,7 +140,6 @@ export default function TeacherAttendancePage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ studentId, classId, dateTime: isoString })
     });
-    // Refetch after unmarking so UI updates
     await fetchAttendanceForSlot(selectedClass, date, time);
   }
 
@@ -200,7 +188,6 @@ export default function TeacherAttendancePage() {
         </div>
       )}
 
-      {/* Attendance Modal */}
       {modalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
@@ -229,7 +216,6 @@ export default function TeacherAttendancePage() {
               Room: {selectedClass?.room}
             </div>
 
-            {/* Date & Time Picker */}
             <div className="mb-4 flex items-center gap-3 flex-wrap">
               <label className="font-medium text-sm">Date:</label>
               <input
@@ -254,7 +240,6 @@ export default function TeacherAttendancePage() {
               </select>
             </div>
 
-            {/* Students Table */}
             <div className="flex-grow max-h-[350px] overflow-y-auto pr-2">
               {loadingStudents ? (
                 <div>Loading students...</div>

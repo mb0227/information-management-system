@@ -15,7 +15,6 @@ export default function ProgressReportsDashboard() {
     const [error, setError] = useState('');
     const reportRef = useRef();
 
-    // Load teacher info and classes on mount
     useEffect(() => {
         async function fetchTeacherAndClasses() {
             setLoading(true);
@@ -40,7 +39,6 @@ export default function ProgressReportsDashboard() {
         fetchTeacherAndClasses();
     }, []);
 
-    // Load students when a class is selected
     useEffect(() => {
         if (!selectedClassId) {
             setStudents([]);
@@ -61,7 +59,6 @@ export default function ProgressReportsDashboard() {
             .finally(() => setLoading(false));
     }, [selectedClassId]);
 
-    // Load report when a student is selected
     useEffect(() => {
         if (!selectedClassId || !selectedStudentId) {
             setReport(null);
@@ -81,7 +78,6 @@ export default function ProgressReportsDashboard() {
             <h1 className="text-2xl font-bold text-gray-900 mb-6">Progress Reports</h1>
             {error && <div className="text-red-600 mb-4">{error}</div>}
 
-            {/* Class selection */}
             <div className="mb-4 flex gap-4 items-center">
                 <label className="font-medium">Class:</label>
                 <select
@@ -98,7 +94,6 @@ export default function ProgressReportsDashboard() {
                 </select>
             </div>
 
-            {/* Student selection */}
             {selectedClassId && (
                 <div className="mb-4 flex gap-4 items-center">
                     <label className="font-medium">Student:</label>
@@ -117,10 +112,8 @@ export default function ProgressReportsDashboard() {
                 </div>
             )}
 
-            {/* Loading spinner */}
             {loading && <div className="p-4">Loading...</div>}
 
-            {/* Progress Report */}
             {report && (
                 <div>
                     <div className="flex justify-end mb-2">

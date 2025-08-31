@@ -49,7 +49,6 @@ export default function StudentGradesPage() {
     fetchGrades();
   }, []);
 
-  // Calculate GPA
   function calculateGPA() {
     const validGrades = grades
       .filter(g => g.value && gradePoints[g.value] !== undefined)
@@ -96,7 +95,6 @@ export default function StudentGradesPage() {
             </tbody>
           </table>
 
-          {/* GPA Display */}
           {gpa !== null && (
             <div className="mt-4 p-4 bg-blue-50 border border-blue-200 text-blue-700 rounded text-center font-semibold shadow">
               Your Current CGPA: {gpa}

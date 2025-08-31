@@ -1,11 +1,11 @@
 import {
-  ClipboardDocumentCheckIcon, // Mark Attendance
-  PencilSquareIcon,           // Post Assignments
-  ChartBarSquareIcon,         // Manage Grades
-  UsersIcon,                  // View Class Roster
-  CalendarDaysIcon,           // View Schedule
-  DocumentChartBarIcon,       // Generate Progress Reports
-  UserGroupIcon,              // Link/Unlink Parents
+  ClipboardDocumentCheckIcon,
+  PencilSquareIcon,          
+  ChartBarSquareIcon,        
+  UsersIcon,                 
+  CalendarDaysIcon,          
+  DocumentChartBarIcon,      
+  UserGroupIcon,             
 } from '@heroicons/react/24/outline';
 
 const features = [

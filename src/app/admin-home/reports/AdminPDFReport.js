@@ -1,7 +1,6 @@
 'use client';
 import { PDFDownloadLink, Page, Text, View, Document, StyleSheet } from '@react-pdf/renderer';
 
-// Modern color palette
 const palette = {
   primary: '#6366f1',
   accent: '#f59e42',
@@ -44,9 +43,7 @@ const styles = StyleSheet.create({
   chartRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginBottom: 8 },
 });
 
-// --- Chart Utilities ---
 
-// Bar chart for PDF (horizontal bars)
 function BarChartPDF({ data, labelKey, valueKey, colors, labelWidth = 70, barWidth = 110, barHeight = 11, valueFormat = v => v }) {
   const max = Math.max(...data.map(d => d[valueKey] || 0), 1);
   return (
@@ -70,7 +67,6 @@ function BarChartPDF({ data, labelKey, valueKey, colors, labelWidth = 70, barWid
   );
 }
 
-// Pie chart for PDF (rectangles and %s)
 function PieChartPDF({ data, labelKey, valueKey, colors, totalLabel }) {
   const total = data.reduce((acc, d) => acc + d[valueKey], 0) || 1;
   return (
@@ -93,7 +89,6 @@ function PieChartPDF({ data, labelKey, valueKey, colors, totalLabel }) {
 }
 
 
-// --- Chart Data Calculations ---
 
 function computeGradeDist(classes) {
   const count = {};
@@ -125,7 +120,6 @@ function computeAttendanceDist(classes) {
   return Object.entries(buckets).map(([range, count]) => ({ range, count }));
 }
 function computeSubmissionDist(classes) {
-  // Average submission rate per class
   return classes.map(cls => {
     let total = 0, submitted = 0;
     for (const enr of cls.enrollments) {
@@ -142,7 +136,6 @@ function computeSubmissionDist(classes) {
 }
 
 function computeClassSizeDist(classes) {
-  // Pie chart of class size buckets (1-10, 11-20, 21-30, 31+)
   let buckets = { "1-10": 0, "11-20": 0, "21-30": 0, "31+": 0 };
   for (const cls of classes) {
     const size = cls.enrollments.length;
@@ -170,7 +163,6 @@ function Badge({ children, color = "primary" }) {
 }
 
 function AdminPDFDoc({ summary, classes }) {
-  // Prepare data for charts
   const gradeDist = computeGradeDist(classes);
   const attendanceDist = computeAttendanceDist(classes);
   const submissionDist = computeSubmissionDist(classes);
@@ -181,7 +173,6 @@ function AdminPDFDoc({ summary, classes }) {
       <Page style={styles.page}>
         <Text style={styles.heading}>School Summary Report</Text>
 
-        {/* Stat Widgets */}
         <View style={styles.cardsRow}>
           <StatCard label="Students" value={summary.totalStudents} />
           <StatCard label="Teachers" value={summary.totalTeachers} />
@@ -190,7 +181,6 @@ function AdminPDFDoc({ summary, classes }) {
           <StatCard label="Avg Grade" value={summary.avgGrade} />
         </View>
 
-        {/* Charts row 1 */}
         <View style={styles.chartRow}>
           <View style={{flex: 1, minWidth: 170}}>
             <Text style={styles.sectionHeading}>Grade Distribution</Text>
@@ -202,7 +192,6 @@ function AdminPDFDoc({ summary, classes }) {
           </View>
         </View>
 
-        {/* Charts row 2 */}
         <View style={styles.chartRow}>
           <View style={{flex: 1, minWidth: 170}}>
             <Text style={styles.sectionHeading}>Submission Rate (Top Classes)</Text>
@@ -215,7 +204,6 @@ function AdminPDFDoc({ summary, classes }) {
         </View>
 
 
-        {/* Top students badges */}
         <View style={styles.section}>
           <Text style={styles.sectionHeading}>Top Students</Text>
           <View style={styles.badgeRow}>
@@ -230,7 +218,6 @@ function AdminPDFDoc({ summary, classes }) {
           </View>
         </View>
 
-        {/* At Risk badges */}
         <View style={styles.section}>
           <Text style={styles.sectionHeading}>Students at Risk</Text>
           <View style={styles.badgeRow}>

@@ -65,7 +65,6 @@ function randomDate(start, end) {
 
 async function seed() {
   try {
-    // --- Admins ---
     const admins = [
       { email: 'admin@gmail.com', password: await hashPassword('123456'), role: 'Admin' },
       { email: 'admin2@gmail.com', password: await hashPassword('123456'), role: 'Admin' },
@@ -74,7 +73,6 @@ async function seed() {
     ];
     await prisma.user.createMany({ data: admins, skipDuplicates: true });
 
-    // --- Parents ---
     const parentRecords = [];
     for (let i = 0; i < parentNames.length; i++) {
       const name = parentNames[i];
@@ -88,11 +86,9 @@ async function seed() {
         });
         parentRecords.push(parent);
       } catch (err) {
-        // skip dups
       }
     }
 
-    // --- Students ---
     const studentRecords = [];
     for (let i = 0; i < 90; i++) {
       const name = studentNames[i % studentNames.length] + (i >= studentNames.length ? ` ${i}` : "");
@@ -100,7 +96,6 @@ async function seed() {
       const email = `${username}@gmail.com`;
       const password = await hashPassword(username);
 
-      // Assign a parent randomly to 85% of students
       const parent = Math.random() < 0.85 ? parentRecords[getRandomInt(0, parentRecords.length - 1)] : undefined;
 
       try {
@@ -120,7 +115,6 @@ async function seed() {
       } catch (err) { }
     }
 
-    // --- Teachers ---
     const teacherRecords = [];
     for (let i = 0; i < teacherNames.length; i++) {
       const name = teacherNames[i];
@@ -138,7 +132,6 @@ async function seed() {
       } catch (err) { }
     }
 
-    // --- Schedules ---
     await prisma.schedule.createMany({
       data: scheduleData.map(([term, weekday, startTime, endTime]) => ({
         term,

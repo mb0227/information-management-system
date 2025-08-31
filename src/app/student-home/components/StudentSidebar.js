@@ -54,7 +54,6 @@ export default function StudentSidebar() {
     fetchStudentId().then(id => setStudentId(id));
   }, []);
 
-  // Fetch latest announcement, then check read status
   useEffect(() => {
     let latest = null;
     fetch('/api/announcements')
@@ -68,7 +67,6 @@ export default function StudentSidebar() {
   }, []);
 
   useEffect(() => {
-    // Only try to check read status if we have both IDs
     if (!studentId || !latestAnnouncement) return;
     setLoadingReadStatus(true);
     fetch(`/api/students/announcements/read/${studentId}`)
@@ -80,7 +78,6 @@ export default function StudentSidebar() {
       });
   }, [studentId, latestAnnouncement]);
 
-  // const hasUnread = latestAnnouncement && !readIds.has(latestAnnouncement.id);
 
   const handleLogout = async (e) => {
     e.preventDefault();
@@ -90,7 +87,6 @@ export default function StudentSidebar() {
 
   return (
     <>
-      {/* Mobile menu button */}
       <button
         className="md:hidden fixed top-4 left-4 z-40 bg-white rounded-lg p-2 shadow-md border border-gray-200"
         onClick={() => setOpen(true)}
@@ -99,7 +95,6 @@ export default function StudentSidebar() {
         <Bars3Icon className="h-6 w-6 text-indigo-700" />
       </button>
 
-      {/* Sidebar */}
       <aside
         className={`
           fixed top-0 left-0 z-30 h-full w-64 bg-white border-r border-gray-200 shadow-sm
@@ -108,7 +103,6 @@ export default function StudentSidebar() {
           md:translate-x-0 md:static md:block
         `}
       >
-        {/* Close button on mobile */}
         <div className="md:hidden flex justify-end p-4">
           <button onClick={() => setOpen(false)} aria-label="Close sidebar">
             <XMarkIcon className="h-6 w-6 text-gray-700" />
@@ -124,7 +118,6 @@ export default function StudentSidebar() {
           </div>
         </Link>
 
-        {/* Announcement preview - only if there are unread */}
         {latestAnnouncement && hasUnread && !loadingReadStatus && (
           <div className="mx-4 mt-4 mb-2 bg-gradient-to-br from-indigo-400/20 to-indigo-100/60 border-l-4 border-indigo-600 rounded-lg shadow-sm p-3 animate-fade-in">
             <div className="flex items-center gap-2 mb-1">
@@ -168,7 +161,6 @@ export default function StudentSidebar() {
                 >
                   <Icon className="h-5 w-5" />
                   {label}
-                  {/* Show "NEW" badge on Announcements nav item if there is a new/unread announcement */}
                   {label === 'Announcements' && hasUnread && (
                     <span className="ml-2 px-2 py-0.5 text-xs bg-red-500 text-white rounded-full animate-pulse shadow">
                       NEW
@@ -190,7 +182,6 @@ export default function StudentSidebar() {
         </nav>
       </aside>
 
-      {/* Overlay for mobile */}
       {open && (
         <div
           className="fixed inset-0 bg-black/30 z-20 md:hidden"

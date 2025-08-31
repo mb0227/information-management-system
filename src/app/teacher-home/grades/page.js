@@ -50,7 +50,6 @@ export default function ManageGradesPage() {
     loadClasses();
   }, []);
 
-  // Fetch students and grades for selected class
   useEffect(() => {
     if (!selectedClassId) {
       setStudents([]);
@@ -73,12 +72,10 @@ export default function ManageGradesPage() {
       .finally(() => setLoading(false));
   }, [selectedClassId]);
 
-  // Handle grade change in UI
   function handleGradeChange(studentId, value) {
     setGrades(prev => ({ ...prev, [studentId]: value }));
   }
 
-  // Handle grade selection change
   function handleGradeChange(studentId, value) {
     setGrades(prev => ({ ...prev, [studentId]: value }));
   }

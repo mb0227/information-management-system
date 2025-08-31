@@ -1,0 +1,1088 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{tabularx}
+\usepackage{xurl}
+\urlstyle{tt}
+\usepackage{fancyhdr}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc}
+
+% Define colors
+\definecolor{sliceblue}{RGB}{83, 155, 203}
+\definecolor{cyclegreen}{RGB}{120, 190, 32}
+\definecolor{cycleorange}{RGB}{247, 147, 30}
+\definecolor{cyclepurple}{RGB}{153, 86, 174}
+\definecolor{cyclepink}{RGB}{232, 89, 163}
+
+% Styles
+\tikzset{
+    slice/.style = {
+        rectangle, 
+        rounded corners=3pt, 
+        minimum width=3cm, 
+        minimum height=0.8cm,
+        text centered, 
+        draw=black!70, 
+        fill=sliceblue!35,
+        very thick
+    },
+    stepnode/.style = {
+        circle, 
+        minimum size=1.6cm, 
+        text centered, 
+        draw=black!70, 
+        very thick,
+        font=\bfseries
+    },
+    arrow/.style = {
+        thick, 
+        -{Stealth[scale=1.2]},
+        draw=black!50
+    },
+    cycledesc/.style = {
+        text width=2cm, 
+        text centered, 
+        font=\small\sffamily,
+        anchor=west
+    }
+}
+
+
+\usepackage[backend=biber,style=numeric,citestyle=numeric,sorting=none]{biblatex}
+\addbibresource{references.bib}
+
+\definecolor{codebg}{RGB}{30,30,30}
+\definecolor{linenums}{RGB}{150,150,150}
+\definecolor{kw}{RGB}{86,156,214}
+\definecolor{str}{RGB}{206,145,120}
+\definecolor{com}{RGB}{87,166,74}
+\definecolor{ident}{RGB}{220,220,220}
+
+\lstdefinelanguage{JavaScript}{
+  morekeywords={break,case,catch,continue,debugger,default,delete,do,else,
+    finally,for,function,if,in,instanceof,new,return,switch,this,throw,try,
+    typeof,var,void,while,with,async,await,yield,import,from,export,const,let},
+  sensitive=true,
+  morecomment=[l]//,
+  morecomment=[s]{/*}{*/},
+  morestring=[b]",
+  morestring=[b]'
+}
+
+\lstset{
+    language=JavaScript,
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize\color{ident},
+    keywordstyle=\color{kw}\bfseries,
+    stringstyle=\color{str},
+    commentstyle=\color{com}\itshape,
+    identifierstyle=\color{ident},
+    numbers=left,
+    numberstyle=\tiny\color{linenums},
+    stepnumber=1,
+    numbersep=8pt,
+    showstringspaces=false,
+    tabsize=2,
+    breaklines=true,
+    captionpos=b,
+    frame=none,
+    escapeinside={(*@}{@*)}
+}
+
+\geometry{top=1in, bottom=1in, left=1in, right=1in}
+
+\begin{document}
+
+\thispagestyle{empty}
+\begin{flushleft}
+        \vspace{10cm}
+        \begin{figure}[h!]
+                \includegraphics[width=0.5\textwidth]{images/uswLogo.png}
+        \end{figure}
+
+        \vspace{1.3cm}
+        \LARGE \textbf{University of South Wales } \\ 
+        \vspace{0.2cm} 
+        \Large { Prifysgol De Cymru } \\
+        
+        \vspace{1.3cm}
+        {\LARGE \textbf{MSc Project} } \\
+        \vspace{0.2cm}
+        {\Large \textbf{Project Title: } Information Management System } \\ 
+        \vspace{0.2cm}
+        {\Large \textbf{Student Name: }Ali Hassan } \\
+        \vspace{0.2cm}
+        {\Large \textbf{Student ID: }30120853 }
+        \vspace{0.2cm} \\
+        {\Large \textbf{Signature: \makebox[0.3\linewidth]{\hrulefill}} }
+
+        \vspace{1cm}
+        {\Large \textbf{First Supervisor Name:} Mr. Alun King } \\
+        \vspace{0.2cm}
+        {\Large \textbf{Year of Study:} 2025 } \\
+        \vspace{0.2cm}
+        {\Large \textbf{Signature: \makebox[0.3\linewidth]{\hrulefill}} }
+\end{flushleft}
+
+\newpage
+\thispagestyle{empty}
+
+\begin{flushleft}
+    {\Large \textbf{Statement of Originality: }} \\ [0.2cm]
+    This is to certify that, except where specific reference is made, the work described in this project is 
+    the result of the investigation carried out by the student, and that neither this project nor any part of 
+    it has been presented, or is currently being submitted in candidature for any award other than in part 
+    for the MSc award, Faculty of Computing, Engineering and Science from the University of South Wales.\\
+    \vspace{0.2cm}
+    {\large \textbf{Signature: \makebox[0.3\linewidth]{\hrulefill}} }
+\end{flushleft}
+
+\vspace{1cm}
+
+\newpage
+
+\section*{Abstract}
+Schools often depend on separate spreadsheets, paper records, or small web tools to handle enrollment, classes, attendance, assignments, and communication with parents. This leads to repeated data entry, slower feedback, and inconsistent records. To address these issues, this project develops a web-based Information Management System (IMS) that brings these processes into a single platform. The system is built with Next.js 15, Prisma, and PostgreSQL, and supports four main roles: Administrator, Teacher, Student, and Parent. Each role has a tailored dashboard for tasks such as class scheduling, enrollment, assignment tracking, grading, announcements, and PDF-based reporting. Security features include password hashing, JSON Web Token (JWT) authentication, and role-based access control. This dissertation presents the problem background, related work, methodology, system design, and implementation. It also evaluates the system’s functionality and basic security against key OWASP concerns, while highlighting current limitations and areas for future improvement.
+
+\newpage
+\renewcommand{\contentsname}{Table of Contents}
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\listoftables
+
+\newpage
+\section*{List of Abbreviations}
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.3} % spacing
+\begin{tabular}{p{3cm}p{12cm}}
+\hline
+\textbf{Abbreviation} & \textbf{Definition} \\
+\hline
+ACL   & Access Control List \\
+API   & Application Programming Interface \\
+CPU   & Central Processing Unit \\
+CRUD  & Create, Read, Update, Delete \\
+CSR   & Client-Side Rendering \\
+CI/CD & Continuous Integration / Continuous Deployment \\
+DB    & Database \\
+DMC   & Digital Marksheet \\
+DOM   & Document Object Model \\
+ER    & Entity-Relationship \\
+ETL   & Extract, Transform, Load \\
+GPA   & Grade Point Average \\
+IDE   & Integrated Development Environment \\
+IMS   & Information Management System \\
+ISR   & Incremental Static Regeneration \\
+JSON  & JavaScript Object Notation \\
+JWT   & JSON Web Token \\
+KPI   & Key Performance Indicator \\
+ORM   & Object-Relational Mapping \\
+OWASP & Open Worldwide Application Security Project \\
+PDF   & Portable Document Format \\
+RBAC  & Role-Based Access Control \\
+SIS   & School Information System \\
+SQL   & Structured Query Language \\
+SSR   & Server-Side Rendering \\
+UI    & User Interface \\
+UX    & User Experience \\
+\hline
+\end{tabular}
+\end{table}
+
+\newpage 
+\pagestyle{fancy} 
+\fancyhf{} 
+\fancyhead[L]{\textbf{Information Management System}} \fancyhead[R]{\thepage}
+
+\section{Introduction}
+
+\subsection{Context and Problem Background}
+
+Schools and small educational centers manage daily tasks including enrollment, scheduling, attendance, assignments, grading, announcements, reporting, and parent communication. When these processes live in separate spreadsheets, or paper, staff re-enter data and delays appear in feedback to learners and parents \cite{henderson-mapp-2002,jeynes-2012}. Fragmentation also increases risk of inconsistency and weak audit trails. A unified web platform can reduce these gaps by centralizing role-specific actions while enforcing consistent rules and constraints.
+
+Existing School Information Systems can be costly or complex for smaller institutions looking for a focused and adaptable solution. Advances in web frameworks (server + client integration, routing, data fetching) support building an integrated system in one codebase \cite{nextjs-docs,fielding-2000}. A type-safe data layer further reduces runtime query errors and aids schema evolution \cite{prisma-docs,codd-1970}. This project demonstrates how a single stack (Next.js 15 + Prisma + PostgreSQL) can deliver a coherent multi-role Information Management System (IMS) with attention to security, maintainability, and extension potential.
+
+\subsection{Project Aim}
+
+The aim is to design, implement, and evaluate a role-based IMS that consolidates the academic and administrative core workflows of schools for administrators, teachers, students, and parents using a modern full-stack JavaScript framework and relational data model.
+
+\subsection{Objectives}
+
+\begin{enumerate} \item Model core entities (users, roles, classes, schedules, enrollments, assignments, submissions, attendance, grades, announcements, report artefacts) in a relational schema with integrity constraints \cite{codd-1970}. \item Implement authentication with JWT \cite{rfc7519} and password hashing using bcrypt \cite{provos1999bcrypt}, enforcing role checks and protected endpoints. \item Provide administrator features: controlled registration (admin token), user creation (teachers, students, parents via linkage), class and schedule setup, announcements, and PDF summary reports \cite{react-pdf-docs}. \item Provide teacher features: view assigned classes, rosters, mark attendance, record grades, create assignments, download submissions, generate individual progress reports. \item Provide student features: sign in (post-provisioning), self-enroll in classes, view schedules, submit assignments before deadlines, see cumulative attendance and grades, read announcements. \item Provide parent features: sign in (after teacher linkage), view linked child academic records (attendance, grades, progress reports). \item Support file upload and retrieval for assignment resources and student submissions with stored metadata. \item Enforce data validity via unique and composite constraints (e.g., one grade per student-class pair; no duplicate attendance timestamp) through the ORM and schema \cite{prisma-docs}. \item Generate PDF reports for administrative overviews and teacher progress summaries \cite{react-pdf-docs}. \item Evaluate functional coverage, basic security considerations against prominent web risks \cite{owasp-top10-2021}, and usability of key workflows. \item Document limitations and propose future enhancements (real-time updates, granular permissions beyond RBAC core models \cite{ferraiolo-kuhn-1992,sandhu-1996}, analytics, accessibility improvements). \end{enumerate}
+
+\subsection{Scope}
+
+In scope: \begin{itemize} \item Role-based dashboards and CRUD operations for defined entities. \item Assignment lifecycle: creation, submission, viewing, and retrieval. \item Attendance and grade recording tied to class and schedule. \item Announcements and PDF reporting. \item Parent viewing of linked child academic data. \item Security basics: hashed passwords, JWT, role validation, minimal exposure of sensitive data. \end{itemize}
+
+Out of scope: \begin{itemize} \item Real-time push or socket notifications. \item Advanced analytics or predictive performance modelling. \item Integration with external LMS / LTI standards. \item Comprehensive accessibility and penetration testing. \item Large-scale horizontal scaling patterns (sharding, message queues). \end{itemize}
+
+\subsection{Stakeholders and Users}
+
+Four primary user groups drive the functional shape of the IMS. \textbf{Administrators} need authoritative control over structural data: creation of teacher and student accounts, definition of schedules, assignment of classes, oversight of announcements, and generation of aggregate reports that summarise attendance, grades, and enrollment trends. Their success is measured by reduced duplication of manual records and faster access to consolidated summaries. \textbf{Teachers} require day to day efficiency: a clear roster view, fast marking of attendance, straightforward entry of grades, creation of assignments with resource files, and generation of per student progress reports. Their burden lowers when the interface minimises navigation hops and supplies consistent contextual data (e.g., which classes they own). \textbf{Students} seek visibility: knowing which classes they are enrolled in, viewing deadlines, submitting assignments before due dates, tracking attendance percentages, and seeing current grades without waiting for periodic paper reports. Timely feedback influences motivation and planning. \textbf{Parents} (or guardians) need transparent yet scoped access to each linked child’s academic standing (attendance patterns, grades, progress snapshots) to support interventions at home, reflecting engagement principles noted in prior educational research \cite{henderson-mapp-2002}. Secondary stakeholders include future developers or maintainers who benefit from a coherent code layout, clear role boundaries, and a schema that enforces integrity so that new features can be layered without risky refactors. Indirect stakeholders are institutional leaders interested in reducing licensing costs, simplifying audits, and easing onboarding of new staff. Each stakeholder’s goals inform acceptance criteria later used during evaluation.
+
+
+\subsection{Technological Reasoning}
+
+Next.js App Router unifies routing, server rendering, and API endpoints \cite{nextjs-docs}. A relational model supports consistency and transactional safety \cite{codd-1970}. Prisma gives type-safe queries and migration workflows \cite{prisma-docs}. JWT enables stateless session handling across role contexts \cite{rfc7519}. Bcrypt offers adaptive password hashing to counter brute force attack advances \cite{provos1999bcrypt}. RBAC structure aligns with established security principles \cite{ferraiolo-kuhn-1992,sandhu-1996}. Awareness of common vulnerabilities (e.g., injection, broken access control) is guided by community lists such as OWASP Top 10 \cite{owasp-top10-2021}.
+
+
+\subsection{Assumptions and Constraints}
+
+\textbf{Operational assumptions:} \begin{itemize} \item An initial secure administrator token is handed out through an offline channel (e.g., internal admin meeting) before the first production setup. \item Expected concurrent user count is modest (single school scale), so one PostgreSQL instance is enough for the initial load profile. \item Internet connectivity is assumed stable, offline-first or heavy caching strategies are not primary goals in the first release. \item File uploads for assignment resources and student submissions stay within moderate sizes (tens of megabytes, not gigabytes), so dedicated object storage (S3, etc.) is not required at the start. \end{itemize}
+
+\textbf{Technical assumptions:} \begin{itemize} \item Persistent storage is available for PostgreSQL with regular snapshots or backups handled by the platform or simple scheduled jobs. \item Environment variables (secrets, database URL, JWT secret) are managed through a secure configuration channel (.env vault, platform secrets UI). \item Schema changes are applied only via Prisma migrations, direct SQL edits to structural tables are avoided to keep a clear migration history. \end{itemize}
+
+\textbf{Security constraints:} \begin{itemize} \item No external identity federation (OAuth2, SAML, OpenID Connect) is integrated, all accounts are local. \item A straightforward JWT access token approach is used, no refresh token rotation or central revocation list is in place yet. \item Administrator creation is gated by an out-of-band token, there is no public self-serve admin signup route. \end{itemize}
+
+\textbf{Resource constraints:} \begin{itemize} \item A very small team (possibly a single developer) favors a modular monolith design to lower deployment, logging, and monitoring complexity. \item Infrastructure budget is limited; reliance on managed database plus a single application deploy target reduces upkeep effort. \item Time constraints prioritise core reliability and clarity over optional enhancements (theme customization, plugin systems). \end{itemize}
+
+\subsection{Ethical and Data Protection Considerations}
+
+\textbf{Baseline practices:} \begin{itemize} \item Development uses seeded or anonymised test data, yet structures anticipate handling real student records later. \item Data minimisation is applied: only fields required for enrollment, class management, attendance, assignments, submissions, grading, and parental viewing are stored. \item Passwords are hashed with an adaptive algorithm before persistence; plaintext credentials are never logged or echoed back. \item Role-based access limits parents to records of explicitly linked students; cross-student browsing is blocked. \item Administrator account creation requires an offline token to avoid unauthorized privilege escalation through public endpoints. \item API responses exclude sensitive internal fields (password hash, internal audit IDs) and only reveal what the client needs. \item Logs avoid storing tokens, raw passwords, or personal contact data; they focus on high-level events (e.g., “report generated”, “attendance updated”). \item Generated PDF reports mirror actual stored values without silent aggregation distortions so stakeholders can trust what they see. \end{itemize}
+
+\textbf{Ethical transparency:} \begin{itemize} \item All visible performance indicators (averages, counts) are derived directly from stored rows with simple, explainable calculations. \item No hidden weighting or algorithmic risk scoring is applied in the initial version, any future predictive features would require clear disclosure. \item User roles and their capabilities are documented so staff and parents understand boundaries of data access. \end{itemize}
+
+
+\section{Literature Review}
+
+\subsection{Overview}
+
+This chapter looks at published studies, standards, and technical sources that shape the design of a school Information Management System (IMS). It walks through: how school information systems have changed over time, how role-based access control works and why it fits schools, web application architecture choices, ways to keep data clean and secure, how systems can help track academic performance and involve parents, how assignment submission tools are usually handled, and how PDF reporting fits into day-to-day school work. Each theme ties back to practical needs in a system that serves several user types at once (administrators, teachers, students, parents). The chapter then points out the main gap and turns observations into evaluation criteria used later.
+
+\subsection{Evolution of School Information Systems}
+
+Early school systems were basically digital filing cabinets. They stored enrollments, attendance sheets, and produced fixed reports. Many of these systems ran on local servers or thick clients that needed installs on campus machines. Data often moved in batches (exports at end of day or week), so parents and sometimes even teachers saw stale snapshots. When pieces like grading, messaging, and attendance lived in separate modules or even entirely different tools, staff had to copy information across, which increased mistakes and slowed responses. Research on school--family partnerships stresses fast, clear, and regular information flow for parents and guardians \cite{henderson-mapp-2002,fan-chen-2001,epstein-2001}. When information is isolated, intervention comes late.
+
+Large Learning Management Systems (LMS) such as Moodle, Canvas, and Blackboard combine content delivery, quizzes, forums, gradebooks, reporting, and integrations \cite{moodle-docs,canvas-docs,blackboard-docs}. These rich feature sets are powerful, but can feel heavy for schools that mainly need core administration, attendance, assignments, and basic reporting. Configuration, plugin maintenance, and user training can become ongoing burdens. Their flexibility (themes, plugins, LTI add-ons) helps complex institutions, yet the cost of tuning and keeping things updated can outweigh benefits for a lean scenario.
+
+On the other hand, lighter tools or single-purpose open source projects sometimes solve only one slice (for example, attendance tracking alone). That forces administrators to stitch together identity, authentication, and reporting logic, increasing friction and raising chances of mismatched records (e.g., a student name spelled differently in two systems). The move toward unified portals is growing: one login leading to classes, attendance, grades, assignment submissions, announcements, and printable progress snapshots. Smaller deployments still hesitate because they fear added complexity or lack in-house integration skill. Modern frameworks like Next.js that let teams keep server logic, API routes, and UI in one codebase lower this barrier by standardizing patterns and tooling \cite{nextjs-docs}. This consolidation trend addresses needs for consistency, faster setup, and reduced role confusion.
+
+\subsection{Role-Based Access Control Models}
+
+Role-Based Access Control (RBAC) groups permissions by role instead of attaching permissions directly to each user \cite{ferraiolo-kuhn-1992,sandhu-1996}. Core terms (users, roles, permissions, sessions) allow a clear mental model. Standards such as the ANSI / NIST model formalize role hierarchies, constraints, and separation of duties \cite{ansi-rbac-2004}. In a school IMS with four main user types (Administrator, Teacher, Student, Parent), RBAC maps cleanly: administrators manage structure (classes, users), teachers record attendance and grades, students submit work and view feedback, parents view performance and attendance but cannot alter records.
+
+Attribute-Based Access Control (ABAC) can bring more elaborate decisions (e.g., time of day, resource ownership), but it also adds rule-writing and auditing complexity. For a mid-sized school scenario, RBAC gives clarity, easier audits, and simpler onboarding for staff who review access. Additional attribute conditions (like restricting certain grade views during an exam period) can be added later if truly needed.
+
+Security guidance stresses centralizing authorization logic to avoid “scattered if statements” that are easy to miss and hard to test. Consolidating role checks in middleware or API route guards reduces drift and helps counter common broken access control issues cited in security reports \cite{owasp-top10-2021}. Keeping the first version straightforward also supports future external audits since reviewers can trace permission flows without deciphering an elaborate policy engine. This project therefore begins with standard RBAC and leaves fine-grained exceptions (special case overrides per assignment or per day) for later iterations after real usage feedback.
+
+\subsection{Web Application Architectural Patterns}
+
+Architecture choices affect how quickly features ship, how easily bugs are fixed, and how well the system can grow. A classic monolith packages all logic together. Microservices split features into independent deployable services talking over HTTP or messaging channels. Micro frontends extend splitting to the UI layer so separate teams own separate slices of the user interface. Each approach has costs and benefits. Microservices promise independent scaling and deployment, but add network hops, distributed tracing needs, and operational overhead (service discovery, version coordination) \cite{fowler-microservices-2014}. Micro frontends can help large multi-team organizations move faster without stepping on each other, but bring duplication of dependencies, varied build pipelines, and more complex user experience stitching \cite{micro-frontends-thoughtworks}.
+
+For a focused IMS with a small or single team and a cohesive domain, a modular monolith is often the most balanced starting point \cite{fowler-monolith-first}. In such a design internal folders or modules enforce boundaries (e.g., attendance, grading, assignments) while deployment remains one artifact. Next.js offers server rendering (for fresh data), server actions / APIs (reducing context switching), and client hydration for interactive parts \cite{nextjs-docs}. Keeping back-end and front-end types aligned (through shared models or generated types) lowers mismatch bugs.
+
+Using Prisma as the data access layer enforces schemas and reduces handwritten SQL while still allowing performance tuning when necessary. If future scale, regulatory demands, or team distribution justify it, parts like reporting or analytics can later be teased out into services. Starting simple avoids early complexity traps repeatedly warned about in practitioner literature \cite{fowler-microservices-2014,fowler-monolith-first}. Internal layering (domain services, repositories, controllers) still provides structure without paying microservice costs.
+
+\subsection{Data Integrity and Security}
+
+Student records, attendance histories, and grades are sensitive and often regulated. Relational database theory (normal forms, stable keys) helps avoid anomalies like duplicate enrollment entries or grades that refer to non-existent students \cite{codd-1970,date-2004}. ACID properties (atomicity, consistency, isolation, durability) remain a backbone for reliable state changes in transactional systems \cite{haerder-reuter-1983}. A PostgreSQL backend with enforced foreign keys, unique constraints (e.g., one enrollment record per student-class pair), and transactional updates supports these integrity goals. Prisma’s schema gives a single source for model shape, enabling compile-time feedback during development.
+
+Security covers identity (knowing who the user is), authentication (verifying credentials), authorization (what they can do), and data protection (keeping it safe in transit and at rest). JSON Web Tokens (JWT) allow stateless authentication across horizontally scaled instances or serverless functions without shared session tables \cite{rfc7519}. Bcrypt hashing slows brute force attempts by adding computational cost \cite{provos1999bcrypt}. Widely used security lists like the OWASP Top 10 highlight common dangers: injection, broken access control, cryptographic failures, sensitive data exposure \cite{owasp-top10-2021}. Defense steps include validation, parameterized queries (handled by the ORM), proper token signing, and failing closed when role checks are missing.
+
+Data minimization (storing only needed fields) lowers breach impact. Designing now with minimal personal details (e.g., not collecting extra demographic data unless required) anticipates policy reviews. Logging strategy should capture enough detail to trace actions (e.g., which teacher generated a report) without storing passwords or tokens. Later enhancements may add: encryption at rest for certain columns, audit event streams, and anomaly detection. For scope here, hashed passwords, expiring signed tokens, layered RBAC, and cautious logging form a solid baseline grounded in proven practices \cite{codd-1970,provos1999bcrypt,rfc7519,owasp-top10-2021,haerder-reuter-1983,date-2004}.
+
+\subsection{Academic Performance Tracking and Parental Engagement}
+
+Research consistently finds that steady, informed parental engagement is linked to improved student performance and behavior \cite{henderson-mapp-2002,fan-chen-2001,jeynes-2012,epstein-2001}. Engagement quality depends on parents receiving timely, plain-language information: attendance patterns, missing assignments, grade trends, and upcoming deadlines. Without integrated tools, communication often relies on periodic report cards or occasional emails, which can delay early interventions. Meta-analyses point out that structured and ongoing involvement, rather than sporadic contact, yields stronger outcomes \cite{fan-chen-2001,jeynes-2012}.
+
+A system that lets parents log in and view near-real-time attendance changes or assignment completion status tightens the feedback loop. Teachers then spend less time manually assembling status summaries. While advanced learning analytics (predictive risk scores, trend alerts) fall outside the initial version, cleanly captured relational data (one row per event with proper keys) sets a solid base for future analytics pipelines or dashboards \cite{siemens-2013}. Standardized data also assists teachers during conferences, showing longitudinal charts or lists rather than isolated grade snapshots.
+
+PDF or printable summaries add value during meetings or for families with limited stable internet access. By keeping generated reports stable and unchanged after issuance, they serve as an audit trail and reference point for progress discussions.
+
+\subsection{Assignment and Submission Platforms}
+
+Leading LMS platforms provide broad assignment features: multi-stage workflows, rubric editors, peer review, group submissions, timed availability windows, plagiarism integration, and inline annotations \cite{moodle-docs,canvas-docs,blackboard-docs}. For a lean IMS focused on core school administration and simple academic tracking, an essential feature set is narrower: create an assignment (title, description, due date), attach optional resources, allow student uploads until the deadline, let teachers download or view submissions, store a single authoritative grade and feedback, and ensure each student has at most one active submission (or a versioned chain if multi-submission is later desired).
+
+Introducing advanced rubric editors or deep integration features too early can slow adoption and overwhelm users who just want to post and collect work. Gradual feature expansion follows adoption guidance found in engagement literature emphasizing clarity and manageable steps for users adjusting to new tools \cite{epstein-2001}. Data integrity safeguards like a unique constraint on (student, assignment) reduce logic required to block duplicates. Submissions need metadata (submitted at timestamp, file size, original name) for later features like late flags or automated reminders.
+
+File handling must avoid name collisions and mitigate potential overwrites or path traversal issues. A common pattern is using a generated ID or hash-based path with the original filename stored only as metadata. After the due date passes, locking new submissions (while still permitting teacher grading updates) improves auditability. Optional future upgrades could add plagiarism scanning via external APIs, but postponing them keeps complexity low at launch.
+
+\subsection{PDF Reporting and Document Generation}
+
+Schools rely on portable documents for progress reports, attendance summaries, and compliance archives. PDF remains the default because layout is preserved across devices and printers. PDF/A standards define stricter archival formats to ensure future readability \cite{iso-19005-1-2005}. In a web environment, reports can be generated either server-side (predictable environment, easier access to data) or client-side (offloading processing to browsers). A server-side approach often simplifies consistent fonts, eliminates client CPU variability, and secures internal-only sections.
+
+React-based PDF tools let teams reuse familiar component patterns for layout \cite{react-pdf-docs}. Templating with components also encourages consistent styling (headers, footers, table formats). Report content usually mixes aggregated attendance (e.g., percent present), grade averages, lists of missing assignments, and recent announcements. Engagement literature stresses that information needs to be clear and actionable for parents \cite{henderson-mapp-2002,epstein-2001}. Even simple tables or plain charts help them spot trends without deciphering jargon.
+
+Performance concerns arise during bulk generation (e.g., end-of-term reports for every student). Batching or queue processing, pagination (one class per job), or caching stable slices (e.g., class rosters) reduces memory spikes. Storing a generation timestamp, and optionally a hash of included data, helps later verify that a PDF matches the data state at generation time, supporting audits or dispute resolution.
+
+\subsection{Existing Systems}
+
+\paragraph{Moodle.} Moodle is a long-standing open source learning platform that offers course management, assignment handling, quizzes, grading, messaging, and plugin-driven extension \cite{moodle-docs}. Its strength lies in flexibility: administrators can enable or disable modules and install a large catalog of community plugins (attendance tracking, analytics blocks, backup tools). This breadth, however, introduces configuration overhead for smaller institutions that only require core administrative records plus straightforward assignment and reporting flows. The theming and role system, while powerful, may demand specialist familiarity to strip the interface down to essentials. Maintenance also involves monitoring plugin compatibility after version upgrades. For teams seeking a compact deployment with limited staff time, this richness can slow initial rollout despite the absence of licensing fees.
+
+\paragraph{Canvas LMS.} Canvas adopts a cloud-focused delivery model with a well-documented REST API that encourages integration and automation \cite{canvas-docs}. Core features include course spaces, modules, assignments with rubric support, grading, messaging, and analytics dashboards. Its API exposure enables external provisioning scripts and data export to analytics pipelines. Yet this depth again reaches beyond what a basic multi-role school information scenario might need in its first iteration. Implementing Canvas often means aligning its course-centric structures with local administrative constructs, sometimes resulting in duplicate abstractions (e.g., “class” vs “course section”). Customization of user flows may still rely on institution-level settings rather than code-level agility a single in-house stack can provide. For a lean build, the overhead of adapting to Canvas’s extensive model can outweigh benefits of immediate feature coverage.
+
+\paragraph{Blackboard Learn.} Blackboard Learn targets enterprise-scale deployments with integrated content authoring, assessment engines, grading, discussion tools, accessibility checkers, and extensive reporting \cite{blackboard-docs}. Its feature scope suits large institutions needing compliance tracking, accreditation evidence, and complex assessment workflows. The platform’s administrative panels and integration connectors (identity management, external tool standards) add operational complexity that presumes dedicated support staff. Licensing and upgrade cycles further formalize change management. For a smaller environment primarily seeking unified handling of enrollment, attendance, assignments, grades, parent visibility, and PDF reporting, the enterprise feature surface can become surplus. Adapting such a system down to minimal flows may still leave unused modules active or partially configured, increasing cognitive load for end users.
+\subsection{Synthesis and Identified Gap}
+
+Key points emerge across the literature and practice sources. 
+\newline
+1). Strong parental engagement depends on quick, consolidated access to attendance and performance data, yet smaller institutions still face fragmented tools or overly complex platforms \cite{henderson-mapp-2002,fan-chen-2001,epstein-2001}. 
+\newline
+2). RBAC is a proven, understandable authorization model for a multi-role school context \cite{ferraiolo-kuhn-1992,sandhu-1996,ansi-rbac-2004}. 
+\newline
+3). Architecture guidance repeatedly warns against rushing into microservices or micro frontends before scale or team count demands it \cite{fowler-microservices-2014,fowler-monolith-first}. 
+\newline
+4). Relational modeling, ACID transactions, hashing, token-based auth, and attention to common vulnerability categories form a well-supported baseline for protecting educational records \cite{codd-1970,provos1999bcrypt,rfc7519,owasp-top10-2021,haerder-reuter-1983,date-2004}. 
+\newline
+5). Full-feature LMS assignment and reporting modules can overshoot needs for a focused administrative + performance tracking tool \cite{moodle-docs,canvas-docs,blackboard-docs}.
+
+The gap, therefore, is a lightweight yet integrated multi-role IMS built on a single modern JavaScript stack that covers enrollment, scheduling, attendance, assignments, grading, announcements, and PDF reporting with clear RBAC, a type-safe data layer, and portable document generation, without early over-engineering. The goal is to reduce operational complexity while preserving integrity, security, and a path to later add-ons (real-time updates, predictive analytics, fine-grained permissions, richer rubrics).
+
+\subsection{Derived Evaluation Criteria}
+
+Drawing directly from the reviewed sources, the system will later be evaluated against:
+
+\begin{itemize}
+\item \textbf{Functional Coverage}: How well implemented features serve role-based school workflows and support timely parent visibility \cite{henderson-mapp-2002,epstein-2001}.
+\item \textbf{Data Consistency}: Presence of enforced relational constraints, absence of conflicting or duplicate entries, and correct referential links \cite{codd-1970,date-2004}.
+\item \textbf{Security Posture}: Use of hashed passwords \cite{provos1999bcrypt}, signed / scoped token-based authentication \cite{rfc7519}, RBAC controls \cite{ferraiolo-kuhn-1992,sandhu-1996}, and mitigations aligned with common risk lists \cite{owasp-top10-2021}.
+\item \textbf{Usability and Clarity}: Dashboard simplicity, reduced navigation friction, and ease of understanding for non-technical parents and staff, consistent with engagement adoption insights \cite{epstein-2001,jeynes-2012}.
+\item \textbf{Maintainability}: Internal modular separation inside one codebase, clear folder structure, type safety, and low coupling, reflecting monolith-first pragmatism \cite{fowler-monolith-first} and schema-driven development (ORM documentation such as \cite{prisma-docs}).
+\item \textbf{Extensibility}: Visible, low-friction paths to add future modules (more granular permissions, analytics, live notifications) without significant rewrites, aligning with warnings about premature decomposition \cite{fowler-microservices-2014}.
+\item \textbf{Reporting Quality}: Accuracy, completeness, timeliness, and readability of generated PDF summaries aligned with parent communication needs \cite{henderson-mapp-2002}.
+\end{itemize}
+
+These criteria combine academic research (engagement, RBAC, relational theory) and practitioner / standards material (architecture guidance, security frameworks, framework documentation). They will anchor Chapter 5's structured evaluation.
+
+
+\section{Methodology, Design and Implementation} 
+
+\subsection{Methodology}
+
+\subsubsection{Overview and Development Approach}
+The build followed short, repeated cycles instead of a big all-at-once design. Work moved in vertical feature slices so each slice went from idea → small design note → code → quick check → version control before the next slice started. Slices covered (in rough order): authentication, user provisioning, parent linkage, scheduling, classes, assignments, attendance, grading, announcements, and reporting. Handling a full thin slice each time (front end, API route, database change, and a quick manual pass) kept surprises low. This approach made early questions show up sooner (like how enrollment rows would later feed attendance tallies or grade lookups). Cycles were roughly three to five days. This mirrors agile values that favor working software and reacting to change over heavy paperwork \cite{agile-manifesto-2001}. Every stable slice earned a commit so rollback stayed easy if a later change broke something.
+
+\subsubsection{Feature Slicing}
+Slices were picked to cut waiting chains and lower blockers. Order and reasoning:
+
+\begin{enumerate}
+  \item Core authentication and role checks (JWT, admin token) \cite{rfc7519,ferraiolo-kuhn-1992,sandhu-1996} so later pages could trust a logged-in identity.
+  \item User provisioning (admin creates teachers, students) so real test accounts existed early.
+  \item Schedule and class creation to set the structural base.
+  \item Enrollment management so students could join classes after being created.
+  \item Attendance and grade recording to support core teacher tasks \cite{codd-1970,date-2004}.
+  \item Assignment lifecycle (create, submit, list) for student workflow.
+  \item Announcement channel (admin broadcast, student read tracking) for one‑to‑many updates.
+  \item Reporting (PDF summaries and progress reports) \cite{react-pdf-docs} to pull data together.
+  \item Parent linkage and views (engagement angle) \cite{henderson-mapp-2002}.
+  \item Refinement items (validation tightening, pagination, minor UI clarity passes).
+\end{enumerate}
+
+Each slice bundled its schema changes, API endpoints, UI pieces, and a short manual checklist. Doing that vertical cut avoided a late big-bang integration phase with hidden gaps.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=0.6cm]
+
+\begin{scope}[local bounding box=timeline]
+    \node (auth) [slice] {Authentication \& Role Checks};
+    \node (user) [slice, below=of auth] {User Provisioning};
+    \node (schedule) [slice, below=of user] {Schedule \& Classes};
+    \node (enroll) [slice, below=of schedule] {Enrollment};
+    \node (attend) [slice, below=of enroll] {Attendance \& Grades};
+    \node (assign) [slice, below=of attend] {Assignments};
+    \node (announce) [slice, below=of assign] {Announcements};
+    \node (report) [slice, below=of announce] {Reporting};
+    \node (parent) [slice, below=of report] {Parent Linkage};
+    \node (refine) [slice, below=of parent] {Refinements};
+
+    \foreach \i [evaluate=\i as \j using int(\i+1)] in {1,...,9} {
+        \draw [arrow] ({\ifnum\i=1 auth\else\ifnum\i=2 user\else\ifnum\i=3 schedule\else\ifnum\i=4 enroll\else\ifnum\i=5 attend\else\ifnum\i=6 assign\else\ifnum\i=7 announce\else\ifnum\i=8 report\else parent\fi\fi\fi\fi\fi\fi\fi\fi}) -- ({\ifnum\j=2 user\else\ifnum\j=3 schedule\else\ifnum\j=4 enroll\else\ifnum\j=5 attend\else\ifnum\j=6 assign\else\ifnum\j=7 announce\else\ifnum\j=8 report\else\ifnum\j=9 parent\else refine\fi\fi\fi\fi\fi\fi\fi\fi});
+    }
+\end{scope}
+
+\begin{scope}[xshift=8cm, , yshift=-0.562cm, local bounding box=cycle]
+    \node (idea) [stepnode, fill=cyclegreen!40] at (0, 0) {Idea};
+    \node (design) [stepnode, fill=cycleorange!40, right=of idea] {Design};
+    \node (code) [stepnode, fill=cyclepurple!40, below=of design] {Code};
+    \node (commit) [stepnode, fill=cyclepink!40, left=of code] {Commit};
+    
+    \draw [arrow] (idea) -- (design);
+    \draw [arrow] (design) -- (code);
+    \draw [arrow] (code) -- (commit);
+    \draw [arrow] (commit) to [out=180, in=180, looseness=2.5] (idea);
+
+\end{scope}
+
+\node [above=0.2cm of timeline.north, font=\bfseries\large] {Development Sequence};
+\node [above=0.2cm of cycle.north, font=\bfseries\large] {Iteration Cycle};
+
+\end{tikzpicture}
+\caption{Feature Slicing Approach: The sequential development of system modules (left) and the agile iteration cycle applied to each feature slice (right).}
+\label{fig:slicing_cycle}
+\end{figure}
+
+\subsubsection{Tooling and Stack Justification}
+Next.js 15 (App Router) gives server rendering, routing, and API endpoints in one code tree, cutting down back-and-forth between separate servers \cite{nextjs-docs}. Server Components and route handlers let pages fetch data near their definitions without extra Express boilerplate. Prisma adds a type-safe layer over PostgreSQL, generating a client that adapts instantly to schema tweaks and catches many query shape mistakes early \cite{prisma-docs}. A relational model enforces things like “only one attendance record per student per class session” or “one grade per student per class”, backing academic record integrity \cite{codd-1970}. PostgreSQL was selected for maturity, strong transaction behaviour (ACID), and broad hosting options \cite{haerder-reuter-1983}. Authentication uses JWT for stateless sessions across role types \cite{rfc7519}. Passwords are hashed with bcrypt to slow brute force attempts \cite{provos1999bcrypt}. Role-based access uses straightforward checks at API edges tied to a role claim, echoing RBAC groundwork \cite{ferraiolo-kuhn-1992,sandhu-1996}. Security guardrails were shaped by common risk areas (validation, least privilege, safe storage) noted in standard lists \cite{owasp-top10-2021}. The stack choice aimed to keep the learning curve modest while preserving safety and clarity.
+
+\subsubsection{Environment Setup and Configuration Management}
+Local development used a \texttt{.env} file with database URL, JWT secret, and admin registration token. Secrets never entered version control. A small seed script inserted baseline roles, an admin, one teacher, one student, and a sample class for quick walkthroughs. After bigger model shifts the database was re-seeded to large amount of data for assessment. Standard NPM scripts handled dev, build, and start. Linting ran before commits to catch basic style and safety issues. 
+
+\subsubsection{Coding Standards and Version Control Practices}
+\begin{table}[H]
+    \centering
+    \caption{Coding conventions applied in the project}
+    \begin{tabular}{|p{3.5cm}|p{10.5cm}|}
+        \hline
+        \textbf{Aspect} & \textbf{Convention} \\ \hline
+        Naming & \texttt{lowerCamelCase} for variables and functions, \texttt{PascalCase} for React components. \\ \hline
+        Directory grouping & Role-specific UI pages grouped to reduce issues (e.g., student pages not pulling admin-only components). \\ \hline
+        Schema first & Domain shifts landed first in \texttt{schema.prisma}, then code adapted, keeping one source of truth. \\ \hline
+        Commit messages & Clear commit messages to avoid any confusion \cite{conventional-commits}. \\ \hline
+        Lint + formatter & \texttt{ESLint} plus formatter \texttt{Prettier} applied stable style. \\ \hline
+    \end{tabular}
+    \label{tab:coding_conventions}
+\end{table}
+
+\subsubsection{Quality Assurance and Testing Strategy}
+Time limits called for a practical blend:
+\begin{itemize}
+  \item Schema enforcement: rely on database constraints (unique, foreign keys, composites) to block whole classes of logic errors \cite{codd-1970,date-2004}.
+  \item Manual exploratory runs: each merged slice got a short checklist (login flow, role gating, expected error messages, unauthorized attempt rejection).
+  \item Security spot checks: confirm hashed passwords not returned, mismatched roles yield correct status codes, tampered tokens fail signature checks.
+\end{itemize}
+
+\subsubsection{Risk Management}
+Key risks and the steps taken:
+\begin{itemize}
+  \item Unauthorized access: addressed through JWT signature checks and role guards \cite{rfc7519,owasp-top10-2021}.
+  \item Data consistency errors: prevented using unique and foreign key constraints plus Prisma schema validation \cite{prisma-docs}.
+  \item Credential leakage: avoided by environment variable use and bcrypt hashing \cite{provos1999bcrypt}.
+\end{itemize}
+
+\subsection{Design}
+
+\subsubsection{Design Overview}
+This section lays out the structure of the Information Management System. It covers the domain model, main use cases, three key interaction sequences (login, assignment submission, attendance marking), core database tables, and role-based screen placeholders. 
+
+\subsubsection{Domain Model}
+The core revolves around Users holding one of four roles: Administrator, Teacher, Student, Parent. Academic activity centers on Classes tied to Teachers, Schedules, Enrollments, Assignments, Submissions, Grades, and Attendance records. Announcements broadcast to students with per-student read tracking. This design keeps joins short for reporting while enforcing role isolation. Figure~\ref{fig:er_diagram} will show the ER diagram derived from the Prisma schema \cite{prisma-docs,codd-1970}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{diagrams/er-diagram.png}
+  \caption{Entity–Relationship (ER) diagram of core domain entities.}
+  \label{fig:er_diagram}
+\end{figure}
+
+\subsubsection{Use Case Diagram}
+Actors (Administrator, Teacher, Student, Parent) trigger distinct use cases. Administrator: provision users, define schedules, create classes, post announcements, generate reports. Teacher: manage attendance, grades, assignments, submissions, parent linkage, progress reports. Student: enroll, view schedule, submit assignments, track performance. Parent: view linked student progress. Figure~\ref{fig:use_case} shows these boundaries and RBAC scope \cite{ferraiolo-kuhn-1992,sandhu-1996}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{diagrams/use-case.png}
+  \caption{System use case diagram showing role-specific actions.}
+  \label{fig:use_case}
+\end{figure}
+
+\subsubsection{Sequence Diagrams}
+Three main flows clarify request steps and writes:
+
+\begin{itemize}
+  \item Login: User submits credentials; server checks hashed password; JWT issued with role claim; client stores token (Figure~\ref{fig:seq_login}) \cite{rfc7519,provos1999bcrypt}.
+  \item Assignment Submission: Student views assignments, uploads before due date; server enforces (student, assignment) uniqueness; teacher later reviews (Figure~\ref{fig:seq_assignment}).
+  \item Attendance Marking: Teacher picks class session, system loads enrollment, teacher records status; composite uniqueness prevents duplicates (Figure~\ref{fig:seq_attendance}).
+\end{itemize}
+
+Each diagram will later show lifelines for Client, Auth Middleware, API Route, Service Layer, and Database.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\linewidth]{diagrams/seq-login.png}
+  \caption{Sequence diagram: Login flow.}
+  \label{fig:seq_login}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\linewidth]{diagrams/seq-assignment.png}
+  \caption{Sequence diagram: Assignment submission flow.}
+  \label{fig:seq_assignment}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\linewidth]{diagrams/seq-attendance.png}
+  \caption{Sequence diagram: Attendance marking flow.}
+  \label{fig:seq_attendance}
+\end{figure}
+
+\subsubsection{Database Schema Tables}
+Key tables below highlight main fields, relations, and integrity constraints \cite{codd-1970,haerder-reuter-1983}. (Additional tables like AnnouncementRead exist but are omitted here for space.) Integrity is pushed down using foreign keys and composite unique keys to cut down on application-side duplication checks \cite{prisma-docs}.
+
+\paragraph{Users.} Table~\ref{tab:users_table} stores login identities and role discriminator for RBAC.
+
+\begin{table}[H]
+\centering
+\caption{Users table (core authentication identities).}
+\begin{tabular}{|p{3.5cm}|p{10.5cm}|}
+\hline
+\textbf{Field} & \textbf{Description} \\ \hline
+id (PK) & Auto-increment integer primary key. \\ \hline
+email (unique) & Unique login identifier; indexed for fast lookup. \\ \hline
+password & Hashed password (bcrypt), never returned \cite{provos1999bcrypt}. \\ \hline
+role & ADMIN / TEACHER / STUDENT / PARENT used in RBAC checks \cite{ferraiolo-kuhn-1992}. \\ \hline
+Relations & Optional one-to-one to Teacher, Student, Parent profile rows. \\ \hline
+\end{tabular}
+\label{tab:users_table}
+\end{table}
+
+\paragraph{Teacher Profiles.} Table~\ref{tab:teachers_table} holds teacher-specific data.
+
+\begin{table}[H]
+\centering
+\caption{Teachers table (role-specific profile).}
+\begin{tabular}{|p{3.5cm}|p{10.5cm}|}
+\hline
+\textbf{Field} & \textbf{Description} \\ \hline
+id (PK) & Primary key. \\ \hline
+userId (unique, FK) & References Users.id; cascade on delete. \\ \hline
+name & Teacher display name. \\ \hline
+contactInfo & Basic contact string (email or phone). \\ \hline
+classes (relation) & One-to-many Classes taught. \\ \hline
+\end{tabular}
+\label{tab:teachers_table}
+\end{table}
+
+\paragraph{Student Profiles.} Table~\ref{tab:students_table} stores student details and parent link.
+
+\begin{table}[H]
+\centering
+\caption{Students table (student profile and academic relations).}
+\begin{tabular}{|p{3.5cm}|p{10.5cm}|}
+\hline
+\textbf{Field} & \textbf{Description} \\ \hline
+id (PK) & Primary key. \\ \hline
+userId (unique, FK) & References Users.id; cascade on delete. \\ \hline
+name & Student name. \\ \hline
+contactInfo & Minimal contact details. \\ \hline
+enrollmentStatus & Status flag (e.g., ACTIVE). \\ \hline
+parentId (FK nullable) & Optional link to Parent.id (SET NULL on parent deletion). \\ \hline
+enrollments & Relation to Enrollment rows. \\ \hline
+submissions / grades / attendance & Relations for performance and presence queries. \\ \hline
+\end{tabular}
+\label{tab:students_table}
+\end{table}
+
+\paragraph{Classes.} Table~\ref{tab:classes_table} connects teachers to class groupings.
+
+\begin{table}[H]
+\centering
+\caption{Classes table (academic grouping).}
+\begin{tabular}{|p{3.5cm}|p{10.5cm}|}
+\hline
+\textbf{Field} & \textbf{Description} \\ \hline
+id (PK) & Primary key. \\ \hline
+name & Class name (e.g., Math 101). \\ \hline
+teacherId (FK) & References Teacher.id; cascade on delete. \\ \hline
+room & Room or location string. \\ \hline
+schedules (M:N) & Many-to-many to Schedules. \\ \hline
+enrollments / assignments / attendance / grades & Downstream relations for academic data. \\ \hline
+\end{tabular}
+\label{tab:classes_table}
+\end{table}
+
+\paragraph{Assignments and Submissions.} Tables~\ref{tab:assignments_table} and \ref{tab:submissions_table} define tasks and responses.
+
+\begin{table}[H]
+\centering
+\caption{Assignments table (task definition).}
+\begin{tabular}{|p{3.5cm}|p{10.5cm}|}
+\hline
+\textbf{Field} & \textbf{Description} \\ \hline
+id (PK) & Primary key. \\ \hline
+classId (FK) & References Classes.id. \\ \hline
+title / description & Student-facing metadata. \\ \hline
+dueDate & Submission cutoff. \\ \hline
+resourceUrl (nullable) & Optional supporting file link. \\ \hline
+createdAt & Timestamp for audit/order. \\ \hline
+submissions (relation) & Child submission rows. \\ \hline
+\end{tabular}
+\label{tab:assignments_table}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Submissions table (student assignment responses).}
+\begin{tabular}{|p{3.5cm}|p{10.5cm}|}
+\hline
+\textbf{Field} & \textbf{Description} \\ \hline
+id (PK) & Primary key. \\ \hline
+assignmentId (FK) & References Assignments.id. \\ \hline
+studentId (FK) & References Students.id. \\ \hline
+submittedAt & Auto timestamp. \\ \hline
+fileUrl / fileName & Stored path plus original name. \\ \hline
+Unique constraint & (assignmentId, studentId) one submission per student (pre-versioning). \\ \hline
+\end{tabular}
+\label{tab:submissions_table}
+\end{table}
+
+\paragraph{Grades and Attendance.} Tables~\ref{tab:grades_table} and \ref{tab:attendance_table} handle evaluation and presence.
+
+\begin{table}[H]
+\centering
+\caption{Grades table (student class grade entries).}
+\begin{tabular}{|p{3.5cm}|p{10.5cm}|}
+\hline
+\textbf{Field} & \textbf{Description} \\ \hline
+id (PK) & Primary key. \\ \hline
+studentId (FK) & References Students.id. \\ \hline
+classId (FK) & References Classes.id. \\ \hline
+value & Flexible grade value (string). \\ \hline
+gradedAt & Timestamp recorded. \\ \hline
+Unique constraint & (studentId, classId) one grade per class per student. \\ \hline
+\end{tabular}
+\label{tab:grades_table}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Attendance table (presence records).}
+\begin{tabular}{|p{3.5cm}|p{10.5cm}|}
+\hline
+\textbf{Field} & \textbf{Description} \\ \hline
+id (PK) & Primary key. \\ \hline
+studentId (FK) & References Students.id. \\ \hline
+classId (FK) & References Classes.id. \\ \hline
+dateTime & Date-time of session. \\ \hline
+status & PRESENT / ABSENT (or similar). \\ \hline
+Unique constraint & (studentId, classId, dateTime) prevents duplicate slot entries. \\ \hline
+\end{tabular}
+\label{tab:attendance_table}
+\end{table}
+
+\paragraph{Announcements.} Table~\ref{tab:announcements_table} supports broadcasts plus per-student read rows (not shown).
+
+\begin{table}[H]
+\centering
+\caption{Announcements table (broadcast messages).}
+\begin{tabular}{|p{3.5cm}|p{10.5cm}|}
+\hline
+\textbf{Field} & \textbf{Description} \\ \hline
+id (PK) & Primary key. \\ \hline
+title / body & Message title and content. \\ \hline
+createdAt & Timestamp for ordering. \\ \hline
+reads (relation) & One-to-many AnnouncementRead (student views). \\ \hline
+\end{tabular}
+\label{tab:announcements_table}
+\end{table}
+
+\subsubsection{User Interface Screens and Navigation}
+Screens are grouped by role to keep things simple. Each screenshot placeholder below (Figures~\ref{fig:screen_login}–\ref{fig:profile_settings}) will later be replaced with the real interface. Navigation uses a role sidebar so users only see what matches their role \cite{ferraiolo-kuhn-1992}.  
+\newline
+Note: several screens share natural themes (e.g., report generation, attendance marking). Where there are extra steps, they are marked with a number (e.g., “(2)”, “(3)”).  
+
+
+\paragraph{Common Access Pages.}
+Figure~\ref{fig:screen_login} shows the login page where a user enters email and password. On success the system routes them based on role.  
+Figure~\ref{fig:screen_admin_signup} shows the first administrator registration screen, which requires the private admin token so random users cannot elevate themselves.
+
+% Login
+Figure~\ref{fig:screen_login} (Login) is the entry point for all roles. It validates credentials, sets a session token, and then redirects the user to their dashboard.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{screenshot/login.png}
+  \caption{Login screen.}
+  \label{fig:screen_login}
+\end{figure}
+
+% Admin registration
+Figure~\ref{fig:screen_admin_signup} (Admin Registration) collects the first admin’s details plus the offline token to create the initial high‑privilege account.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{screenshot/admin-registration.png}
+  \caption{Administrator registration screen requiring admin token.}
+  \label{fig:screen_admin_signup}
+\end{figure}
+
+\paragraph{Administrator Screens.}
+Figures~\ref{fig:screen_admin_dashboard}–\ref{fig:screen_admin_reports3} cover the administrator journey: overview, adding users, managing schedules/classes, broadcasting announcements, and generating reports.
+
+% Admin dashboard
+Figure~\ref{fig:screen_admin_dashboard} (Admin Dashboard) gives  shortcuts to common tasks.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/admin-dashboard.png}
+\caption{Administrator dashboard overview.}
+\label{fig:screen_admin_dashboard}
+\end{figure}
+
+% Add teacher
+Figure~\ref{fig:screen_admin_add_teacher} (Add Teacher) lets the admin to view existing teachers and create a teacher with minimal required fields to speed provisioning.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/admin-add-teacher.png}
+\caption{Add teacher screen.}
+\label{fig:screen_admin_add_teacher}
+\end{figure}
+
+% Add student
+Figure~\ref{fig:screen_admin_add_student} (Add Student) is similar, focusing on quick student entry.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/admin-add-student.png}
+\caption{Add student screen.}
+\label{fig:screen_admin_add_student}
+\end{figure}
+
+% Schedule management
+Figure~\ref{fig:screen_admin_schedules} (Schedules) allows creation and editing of time slots reused by classes.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/admin-schedules.png}
+\caption{Schedule management screen.}
+\label{fig:screen_admin_schedules}
+\end{figure}
+
+% Class creation
+Figure~\ref{fig:screen_admin_classes} (Classes) assigns teachers to classes and links schedules.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/admin-classes.png}
+\caption{Class creation and assignment screen.}
+\label{fig:screen_admin_classes}
+\end{figure}
+
+% Announcements
+Figure~\ref{fig:screen_admin_announcements} (Announcements) lists current broadcasts and lets the admin post a new one.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/admin-announcements.png}
+\caption{Announcements management screen.}
+\label{fig:screen_admin_announcements}
+\end{figure}
+
+% Reports (1)
+Figure~\ref{fig:screen_admin_reports1} is the  report panel for a single class. It displays many useful information regarding the subject.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/admin-reports.png}
+\caption{Report generation screen.}
+\label{fig:screen_admin_reports1}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/admin-reports-2.png}
+\caption{Report generation screen (2).}
+\label{fig:screen_admin_reports2}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/admin-reports-3.png}
+\caption{Report generation screen (3).}
+\label{fig:screen_admin_reports3}
+\end{figure}
+
+\paragraph{Teacher Screens.}
+Figures~\ref{fig:screen_teacher_dashboard}–\ref{fig:screen_teacher_progress_report2} show a teacher’s daily workflow: overview, rosters, schedule, attendance, grades, assignments, parent links, and student reports.
+
+% Teacher dashboard
+Figure~\ref{fig:screen_teacher_dashboard} (Teacher Dashboard) displays quick links to teacher features for easy access.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/teacher-dashboard.png}
+\caption{Teacher dashboard overview.}
+\label{fig:screen_teacher_dashboard}
+\end{figure}
+
+% Roster
+Figure~\ref{fig:screen_teacher_roster} (Class Roster) lists enrolled students with shortcuts to attendance and grade entry.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/teacher-roster.png}
+\caption{Class roster view.}
+\label{fig:screen_teacher_roster}
+\end{figure}
+
+% Schedule
+Figure~\ref{fig:screen_teacher_schedule} (Teacher Schedule) shows the week’s sessions and rooms.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/teacher-schedule.png}
+\caption{Teacher schedule view.}
+\label{fig:screen_teacher_schedule}
+\end{figure}
+
+% Attendance 1
+Figure~\ref{fig:screen_teacher_attendance1} (Attendance 1) lets the teacher mark present or absent per student quickly.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/teacher-attendance.png}
+\caption{Attendance marking screen.}
+\label{fig:screen_teacher_attendance1}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/teacher-attendance-2.png}
+\caption{Attendance marking screen (2).}
+\label{fig:screen_teacher_attendance2}
+\end{figure}
+
+% Grades
+Figure~\ref{fig:screen_teacher_grades} (Grade Entry) supports inline grade input.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/teacher-grades.png}
+\caption{Grade entry screen.}
+\label{fig:screen_teacher_grades}
+\end{figure}
+
+% Assignment create
+Figure~\ref{fig:screen_teacher_assignment_create} (Assignment Create) lets a teacher set title, due date, and optional resource and view already posted assignments.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/teacher-assignment-create.png}
+\caption{Assignment creation screen.}
+\label{fig:screen_teacher_assignment_create}
+\end{figure}
+
+% Assignment view
+Figure~\ref{fig:screen_teacher_assignment_view} (Assignment View) shows existing assignments submissions.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/teacher-assignment-view.png}
+\caption{Assignment Submissions view screen.}
+\label{fig:screen_teacher_assignment_view}
+\end{figure}
+
+% Parent link
+Figure~\ref{fig:screen_teacher_parent_link} (Parent Link) allows entering or binding a parent to one or more students.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/teacher-parent-link.png}
+\caption{Parent linkage screen.}
+\label{fig:screen_teacher_parent_link}
+\end{figure}
+
+% Progress report 1
+Figure~\ref{fig:screen_teacher_progress_report1} (Progress Report 1) initiates a student report generation.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/teacher-progress-report.png}
+\caption{Progress report generation screen.}
+\label{fig:screen_teacher_progress_report1}
+\end{figure}
+
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/teacher-progress-report-2.png}
+\caption{Progress report generation screen (2).}
+\label{fig:screen_teacher_progress_report2}
+\end{figure}
+
+\paragraph{Student Screens.}
+Figures~\ref{fig:screen_student_dashboard}–\ref{fig:screen_student_assignments} show how a student checks classes, joins new ones, sees grades, schedule, announcements, and assignment list.
+
+% Student dashboard
+Figure~\ref{fig:screen_student_dashboard} (Student Dashboard) allows quick access to student functionalities.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/student-dashboard.png}
+\caption{Student dashboard overview.}
+\label{fig:screen_student_dashboard}
+\end{figure}
+
+% Enrollment
+Figure~\ref{fig:screen_student_enroll} (Enrollment) lists open classes students can join.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/student-enroll.png}
+\caption{Course enrollment page.}
+\label{fig:screen_student_enroll}
+\end{figure}
+
+% Courses
+Figure~\ref{fig:screen_student_courses} (My Courses) displays class tiles plus attendance percentage summaries.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/student-courses.png}
+\caption{My courses with attendance summary.}
+\label{fig:screen_student_courses}
+\end{figure}
+
+% Grades
+Figure~\ref{fig:screen_student_grades} (Student Grades) lists current grade entries per class.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/student-grades.png}
+\caption{Student grades page.}
+\label{fig:screen_student_grades}
+\end{figure}
+
+% Schedule
+Figure~\ref{fig:screen_student_schedule} (Student Schedule) shows the timetable view.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/student-schedule.png}
+\caption{Student schedule page.}
+\label{fig:screen_student_schedule}
+\end{figure}
+
+% Announcements
+Figure~\ref{fig:screen_student_announcements} (Student Announcements) lists broadcasts with read status.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/student-announcements.png}
+\caption{Announcements list page.}
+\label{fig:screen_student_announcements}
+\end{figure}
+
+% Assignments
+Figure~\ref{fig:screen_student_assignments} (Student Assignments) aggregates all assignments with due dates.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/student-assignments.png}
+\caption{Assignments list page.}
+\label{fig:screen_student_assignments}
+\end{figure}
+
+\paragraph{Parent Screens.}
+Figures~\ref{fig:screen_parent_dashboard}–\ref{fig:screen_parent_attendance} cover the parent view: overall child status, grades, and attendance.
+
+% Parent dashboard
+Figure~\ref{fig:screen_parent_dashboard} (Parent Dashboard) gives a quick overview of linked child performance and latest notices.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/parent-dashboard.png}
+\caption{Parent dashboard overview.}
+\label{fig:screen_parent_dashboard}
+\end{figure}
+
+% Parent grades
+Figure~\ref{fig:screen_parent_grades} (Parent Grades) lists each class grade so parents can spot trends early.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/parent-grades.png}
+\caption{Parent view of child grades.}
+\label{fig:screen_parent_grades}
+\end{figure}
+
+% Parent attendance
+Figure~\ref{fig:screen_parent_attendance} (Parent Attendance) shows attendance percentages and recent absences.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/parent-attendance.png}
+\caption{Parent attendance summary page.}
+\label{fig:screen_parent_attendance}
+\end{figure}
+
+\paragraph{Profile / Settings (All Roles).}
+Figure~\ref{fig:profile_settings} (Profile Settings) is a shared look-and-feel page where any user (admin, teacher, student, parent) can update password and basic contact info.
+
+% Settings
+Figure~\ref{fig:profile_settings} (Profile Settings) centralises personal updates (email/password).
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{screenshot/settings.png}
+\caption{Profile settings screen.}
+\label{fig:profile_settings}
+\end{figure}
+
+% End of screens section
+
+\subsubsection{RBAC Enforcement Points}
+RBAC runs at API handlers and Client side rendering: each route reads the JWT, checks the role claim, and denies if mismatched \cite{rfc7519,ferraiolo-kuhn-1992}. UI hides disallowed actions (e.g., “Add Student”) but server checks remain the real gate to avoid trusting the client. This layered setup lowers broken access control risk \cite{owasp-top10-2021}. A later step could map roles to explicit permission rows; simple string roles suffice at current size.
+
+\subsection{Implementation}
+
+\subsubsection{Introduction and Link to Prior Work} Implementation choices turn earlier design and literature insights (single codebase, RBAC, data integrity, maintainability) into concrete structures. The system adopts a modular monolith pattern using Next.js App Router to keep server logic, API handlers, and UI composition collocated \cite{nextjs-docs,fowler-monolith-first}. Relational consistency objectives rely on schema constraints supported by PostgreSQL and Prisma’s generated client \cite{codd-1970,prisma-docs}. Security controls (JWT, hashed passwords, role checks) reflect RBAC and web risk guidance \cite{ferraiolo-kuhn-1992,sandhu-1996,rfc7519,owasp-top10-2021}. This subsection explains how each technology is applied in code, why it was chosen among options, and what trade-offs remain.
+
+\subsubsection{Runtime Framework: Next.js 15 (Client-Focused Usage)} Although Next.js supports server components, streaming, and Incremental Static Regeneration (ISR) \cite{nextjs-docs}, this implementation leans on client side rendering for interactive dashboards. Each page under role paths (/admin-home, /teacher-home, etc.) is a client component (evidenced by the 'use client'; directive) so it can manage local UI state (loading flags, form inputs) with React hooks.
+\newline
+Trade-offs: \begin{itemize} \item Pros: Fast iteration. Direct use of fetch from the browser. Simpler mental model for form handling and optimistic UI, avoids writing dedicated server actions for each form while prototyping. \item Cons: Slightly slower first contentful paint vs server-rendered lists. SEO impact minimal here because protected dashboards are not public, more client bundle size due to logic shipping to browser. \end{itemize} Server middleware still enforces routing constraints (authentication guard) before page code runs, blending client driven UI with secure gatekeeping at the edge.
+
+\subsubsection{App Structure and Layout} \texttt{layout.js} in each major directory (such as /admin-home, /teacher-home) defines a base HTML and imports global styles. Root layout stays minimal to avoid cross-role styling conflicts. Role home directories group concerns (/admin-home/announcements, /teacher-home/attendance, etc.) which: \begin{itemize} \item Keep imports local so a teacher page does not reach for admin-only components by accident. \item Provide a natural place to add role-specific loading or error boundaries later. \end{itemize} Shared low-level utilities (auth helpers, Prisma client) live in lib/ to centralize security logic and data access.
+
+\subsubsection{Styling: Tailwind CSS Utility Approach} Tailwind CSS permits direct utility classes in JSX templates to express spacing, color, and layout  \cite{tailwind-docs}. Benefits in this context: \begin{itemize} \item Faster UI iteration because changes are visible immediately next to markup. \item Consistency enforced through design tokens (color scale, spacing scale) built into Tailwind. \end{itemize} 
+
+\subsubsection{Icons and Visual Signifiers} Heroicons supply accessible SVG icons \cite{heroicons-docs} integrated as React components. They provide immediate visual anchors (e.g., academic cap logo on login) improving recognition without custom asset work. SVG avoids raster scaling problems and fits theming by simple class-based color changes.
+
+\subsubsection{Data Access Layer: Prisma over PostgreSQL} Prisma generates a typed client from schema.prisma \cite{prisma-docs}. Advantages grounded in design goals: \begin{itemize} \item Schema as single source of truth supports traceability. \item Generated types catch field name mistakes at build time, reducing runtime errors.. \end{itemize} Compared to raw SQL: \begin{itemize} \item Less boilerplate around parameterized queries (still parameterized under the hood). \item Easier refactors if field names change (client regeneration). \end{itemize} 
+
+\subsubsection{Database: PostgreSQL} PostgreSQL offers ACID transactions and mature indexing strategies \cite{haerder-reuter-1983}. In this scope: \begin{itemize} \item Primary keys are integer autoincrement (simple, space efficient). \item Foreign keys enforce referential integrity. Cascades chosen sparingly (e.g., user/profile removal) to prevent orphaned data.\end{itemize} Potential future enhancements: 
+
+\subsubsection{Authentication and Session Handling} The login endpoint: \begin{itemize} \item Validates presence of email/password. \item Fetches user by email; returns uniform “Invalid credentials” for existence or password mismatch to avoid enumeration. \item Compares password using bcrypt (adaptive cost factor) \cite{provos1999bcrypt}. \item Issues JWT containing id, email, role (7 day expiry) \cite{rfc7519}. \item Sets token in an HTTP-only cookie. \end{itemize} Middleware verifies token on protected paths. Role mismatch triggers redirect to correct home path enforcing least privilege. Edge case handling: \begin{itemize} \item Expired / tampered token: verification fails, user redirected to login. \item Already logged in user visiting /: middleware sends them to their dashboard (usability). \end{itemize} JWT chosen over server session storage to keep architecture stateless and to ease horizontal scaling if needed. 
+
+\subsubsection{Role-Based Access Control (RBAC) Enforcement} RBAC implemented through: \begin{itemize} \item Middleware path matching (fast preflight: string prefix check). \item Token role claim considered authoritative; client side UI simply hides actions for UX polish. \end{itemize} Advantages: \begin{itemize} \item Central check reduces scattered conditional logic. \item Easy extension: adding a new role involves path rule addition and UI subtree. \end{itemize} Limitation: No fine-grained permission matrix yet (e.g., per-class delegated rights). Acceptable at current scale; documented for future development.
+
+\subsubsection{Client Side Data Fetching and State} All dashboard interactions use fetch: \begin{itemize} \item Simple JSON POST for forms (announcements, assignments). \item FormData for file uploads (submissions). \end{itemize} Local component useState handles transient flags (loading, success messages). This avoids adopting a heavier state library early. For potential cross-page caching (e.g., classes list reused) React Query or built-in caching could be added later. Trade-off: Re-fetch on navigation may add redundant calls but acceptable with modest data volume.
+
+\subsubsection{File Upload Handling} Student submissions endpoint: \begin{itemize} \item Accepts multipart, reads file buffer, saves under timestamp-prefixed filename to prevent collisions. \item Deletes old file if re-submitting before due date (idempotent update pattern). \item Stores metadata (fileUrl, original name) in Submission row. \end{itemize} Reasons for local filesystem (public/uploads): \begin{itemize} \item Simplicity for prototype deployment. \item Direct static serving for downloaded resources. \end{itemize} Risks and mitigation: \begin{itemize} \item Disk growth: could add size checks and quotas. \item Filename sanitisation: timestamp prefix reduces raw name collisions, but future improvement should strip dangerous characters. \end{itemize} Future pivot path: abstract storage through a service adapter enabling switch to S3 or similar object store with minimal route change.
+
+\subsubsection{Announcements Workflow} Admin announcement creation page: \begin{itemize} \item Validates presence of title/body. \item POST stores record with server timestamp. \item Students fetch from public announcements endpoint (/api/announcements) for chronological listing. \end{itemize} Read tracking (via AnnouncementRead table) supports future analytics (which announcements are read promptly) though not yet surfaced in UI for students (possible enhancement: mark read via a lightweight POST when detail view opened).
+
+\subsubsection{Attendance Marking Logic} Attendance endpoint uses upsert: \begin{itemize} \item Composite key (studentId, classId, dateTime) enforces uniqueness. \item Upsert pattern simplifies UI (teacher can toggle status without checking existence). \end{itemize} Date parsing includes safeguard to append Z if timezone absent (normalises to UTC). Validation rejects invalid formats early, avoiding inconsistent temporal values that might break reporting.
+
+\subsubsection{Grades and Progress Reporting} Grades table ensures one grade per student-class pair. Future extension might track multiple assessments then compute derived course grade. Progress report generation (implementation detail prepared for later subsection) will aggregate: \begin{itemize} \item Attendance percentage (present vs total sessions). \item Assignment submission count and missing tasks. \item Current grade value. \end{itemize} Generating on demand rather than storing static PDF copies reduces staleness but increases compute. For heavy use, caching or snapshot records could be introduced.
+
+\subsubsection{Security Practices in Code} Key practices visible in code: \begin{itemize} \item Environment variables for secrets (JWT secret, admin token) not checked into version control. \item Password hashing uses cost factor (12) balancing security and login latency \cite{provos1999bcrypt}. \item Token placed in HTTP-only cookie (defends against basic XSS token theft). \item Input validation early (missing fields return 400) reduces attack surface for injection (ORM already parameterises) \cite{owasp-top10-2021}. \end{itemize} Open items: \begin{itemize} \item Rate limiting not yet implemented (login brute force mitigation). \item CSRF risk low due to relying on SameSite=Lax and requiring credential cookie; still future token-based CSRF defense could be added for state changing routes from cross-site forms. \end{itemize}
+
+\subsubsection{Error Handling and Logging} Pattern: \begin{itemize} \item Try/catch in route handlers returns generic 500 without leaking stack. \item Specific user messages (e.g., “Missing fields”) assist client validation. \end{itemize} Client side: \begin{itemize} \item Local error state triggers visible banner. \item Reset error when field input changes to reduce stale messages. \end{itemize}
+
+\subsubsection{Configuration and Environment Separation} .env holds: \begin{itemize} \item DATABASE\_URL \item JWT\_SECRET \item NEXT\_PUBLIC\_ADMIN\_TOKEN \end{itemize} 
+\newline
+
+\subsubsection{API Endpoint Surface} 
+This section documents the implemented API surface grouped by functional area. Each entry lists the path (relative to /api), method(s), authorized roles, purpose, expected request parameters or body, principal validations, response shape (key fields), and notable implementation notes. All endpoints return JSON; errors use an error field and suitable HTTP status codes. Authentication relies on an HTTP-only JWT cookie; middleware injects user identity headers for downstream logic. Unless stated, all IDs are integers.
+
+\paragraph{Conventions.} \begin{itemize} \item Status codes: 200 success (GET/updates), 201 created, 400 validation error, 401/403 unauthorized or forbidden, 404 not found (when applicable), 409 conflict (duplicate enrollment), 500 internal error. \item Time fields use ISO 8601 strings (UTC) where returned. \item Object field names mirror Prisma model fields; camelCase in JSON. \end{itemize}
+
+\paragraph{Authentication & Session.} \begin{itemize} \item \textbf{POST /auth/login} (All prospective roles): Body { email, password }. Validates both fields. On success sets token cookie and returns { user: { id, email, role } }. Errors: 400 missing fields, 401 invalid credentials. \item \textbf{POST /auth/register} (Administrator only initial sign-up): Body likely { email, password, adminToken } (as per project design). Validates admin token, creates admin user, hashes password. Response: { user: { id,email,role } }. \item \textbf{GET /auth/me} (Any authenticated): Returns current { user: { id, email, role } } derived from token; 401 if missing/invalid. \item \textbf{POST /auth/change-password} (Authenticated): Body { currentPassword, newPassword }. Verifies current password hash. Updates stored hash. 400 if missing fields, 401 on mismatch. \item \textbf{POST /auth/verify-password} (Authenticated): Body { password }. Returns { valid: true|false } after bcrypt compare. \item \textbf{POST /auth/logout} (Authenticated): Clears token cookie; returns { success: true }. \end{itemize}
+
+\paragraph{User / Profile (Role-Specific).} Administrator creates teachers, students, and (indirectly) parents via dedicated endpoints below; user profile updates typically occur through change-password plus UI forms.
+
+\paragraph{Teachers Management (Admin).} \begin{itemize} \item \textbf{GET /teachers} (Admin): Lists teacher profiles with associated user details. \item \textbf{POST /teachers} (Admin): Body { email, password?, name, contactInfo }. Creates User(role=TEACHER) + Teacher profile. Validates uniqueness of email. Returns created teacher. \item \textbf{GET /teachers/{id}}: Fetch teacher profile + user relation. 404 if not exists. \item \textbf{PATCH /teachers/{id}}: Update name/contact. Validates allowed fields. \item \textbf{DELETE /teachers/{id}}: Removes teacher (cascade deletes profile due to relation). \item \textbf{GET /teachers/{id}/classes} (Admin or Teacher self): Lists classes taught (with schedule relations). \item \textbf{GET /teachers/{id}/schedule} (Admin or Teacher self): Aggregated schedule entries across classes. \item \textbf{GET /teachers/user/{userId}}: Resolve teacher profile by user account id (used when role claims only userId). \end{itemize}
+
+\paragraph{Students Management (Admin + Role Views).} \begin{itemize} \item \textbf{GET /students} (Admin): Page or full list of student profiles. \item \textbf{POST /students} (Admin): Body { email, password?, name, contactInfo }. Creates student user + profile. \item \textbf{GET /students/{id}}: Admin or Student self or linked Parent. Returns profile plus optionally parent linkage. \item \textbf{PATCH /students/{id}}: Admin updates name/contact/enrollmentStatus. \item \textbf{DELETE /students/{id}}: Admin removes student user and dependent records (cascades). \item \textbf{GET /students/{id}/classes} (Student self, Admin, Teacher for roster context): Returns enrolled classes. \item \textbf{GET /students/{id}/classes/schedule} (Student self/Admin): Combined schedule across all enrollments. \item \textbf{GET /students/{id}/enrollments} (Student self/Admin): Enrollment rows (classId references). \item \textbf{GET /students/{id}/grades} (Student self/Admin/Parent linked): All grade entries with class links. \item \textbf{GET /students/{id}/class-attendance} (Student self/Admin/Parent): Aggregated attendance records. \item \textbf{GET /students/{id}/parent} (Admin/Teacher): Retrieves linked parent if present. \item \textbf{PATCH /students/{id}/parent} (Teacher/Admin): Link or unlink parent (body might include parentId). \item \textbf{GET /students/user/{userId}}: Obtain student profile using user id. \end{itemize}
+
+\paragraph{Parents Management.} \begin{itemize} \item \textbf{GET /parents} (Admin/Teacher): List parents (for linkage). \item \textbf{POST /parents} (Teacher/Admin): Body { email, password?, name, contactInfo }. Creates parent user + profile. \item \textbf{GET /parents/{id}}: Teacher/Admin or Parent self; returns profile and linked students. \item \textbf{PATCH /parents/{id}}: Update contact info. \item \textbf{DELETE /parents/{id}}: Remove parent and unlink children (SetNull on student.parentId). \item \textbf{GET /parents/grades} (Parent): Query parameter or token context identifies linked student(s); returns grade sets. \item \textbf{GET /parents/attendance} (Parent): Aggregated attendance for each linked student. \end{itemize}
+
+\paragraph{Classes and Schedules.} \begin{itemize} \item \textbf{GET /classes} (Admin/Teacher): Lists classes with teacher and schedules. \item \textbf{POST /classes} (Admin): Body { name, teacherId, room, scheduleIds[], addSchedule? }. Validates at least one schedule (existing or inline creation). Returns created class with relations. \item \textbf{GET /classes/{id}}: Returns class detail with teacher and schedule. \item \textbf{PATCH /classes/{id}}: Update name, room, teacher reassignment, schedule set. \item \textbf{DELETE /classes/{id}}: Remove single class (disconnect schedules first). \item \textbf{DELETE /classes}: Bulk removal (implementation disconnects schedules then deletes). \item \textbf{GET /classes/{id}/students} (Teacher owning class / Admin): Roster list. \item \textbf{GET /classes/{id}/attendance} (Teacher/Admin): Attendance records for class to date. \end{itemize}
+
+\paragraph{Schedules.} \begin{itemize} \item \textbf{GET /schedules} (Admin): List schedule slots. \item \textbf{POST /schedules} (Admin): Body { term, weekday, startTime, endTime }. Creates schedule row. \item \textbf{GET /schedules/{id}}: Retrieve single schedule detail. \item \textbf{PATCH /schedules/{id}}: Modify slot times/weekday. \item \textbf{DELETE /schedules/{id}}: Remove schedule (must detach from classes). \end{itemize}
+
+\paragraph{Enrollment.} \begin{itemize} \item \textbf{POST /enrollments} (Student self/Admin): Body { studentId, classId }. Checks for existing row; 409 conflict if already enrolled. \item \textbf{GET /enrollments/{id}}: Enrollment detail (optional). \item \textbf{DELETE /enrollments/{id}}: Drop enrollment (Admin or Student self if allowed). \end{itemize}
+
+\paragraph{Assignments (Teacher and Student Views).} \begin{itemize} \item \textbf{GET /teachers/assignments?classId=} (Teacher): Returns assignments for a class ordered by dueDate desc. \item \textbf{POST /teachers/assignments} (Teacher): Body { classId, title, description, dueDate, resourceUrl? }. Validates required fields. \item \textbf{GET /teachers/assignments/{id}}: Retrieve single assignment (ownership check implied). \item \textbf{PATCH /teachers/assignments/{id}}: Update metadata (title, description, dueDate, resourceUrl). \item \textbf{DELETE /teachers/assignments/{id}}: Remove assignment (cascades submissions). \item \textbf{GET /students/classes/{classId}/assignments} (Student enrolled/Admin): Lists assignments for class view. \item \textbf{POST /students/assignments/{id}/submit} (Student): Multipart form { file, studentId }. Stores or updates submission; returns { created:true } or { updated:true }. \end{itemize}
+
+\paragraph{Submissions Retrieval (Teacher).} \begin{itemize} \item \textbf{GET /teachers/assignments/{id}/submissions} (Teacher owner): List submissions with student linkage. \item \textbf{GET /teachers/assignments/{id}/submissions/{submissionId}/download} (Teacher): Sends file (binary or sets file URL). \item \textbf{GET /teachers/assignments/{id}/submissions/zip} (Teacher): Bundled archive download (aggregates submission files). \end{itemize}
+
+\paragraph{Grades.} \begin{itemize} \item \textbf{GET /teachers/classes/{classId}/grades} (Teacher owner/Admin): List grade rows with student references. \item \textbf{POST /teachers/classes/{classId}/grades/{studentId}} (Teacher): Body { value }. Creates or updates grade (unique composite enforces single record). \item \textbf{GET /students/{id}/grades} (Student self/Admin/Parent): Covered above (duplicate listing preserved for clarity). \end{itemize}
+
+\paragraph{Attendance.} \begin{itemize} \item \textbf{POST /attendance} (Teacher): Body { studentId, classId, dateTime, status }. Normalises date format, upsert semantics. \item \textbf{DELETE /attendance} (Teacher): Body { studentId, classId, dateTime }. Deletes matching record(s). \item \textbf{GET /classes/{id}/attendance} (Teacher/Admin): Class-level records (see earlier). \item \textbf{GET /students/{id}/class-attendance} (Student/Admin/Parent): Aggregated per student. \end{itemize}
+
+\paragraph{Announcements.} \begin{itemize} \item \textbf{POST /admin/announcements} (Admin): Body { title, body }. Creates announcement. \item \textbf{GET /announcements} (Any authenticated): Lists announcements ordered by creation date. \item \textbf{POST /students/announcements/read} (Student): Body { announcementId } mark read (implementation likely creates AnnouncementRead). \item \textbf{GET /students/announcements/read/{studentId}}: Returns IDs or records of read announcements for that student (role must match or admin). \end{itemize}
+
+\paragraph{Parent Progress & Reporting.} \begin{itemize} \item \textbf{GET /teachers/classes/{classId}/students/{studentId}/progress} (Teacher): Aggregated progress for a student in a class (attendance, submissions, grade). \item \textbf{GET /parents/grades} (Parent): Already listed under Parents; returns all child grades. \item \textbf{GET /parents/attendance} (Parent): Child attendance aggregation. \end{itemize}
+
+\paragraph{Administrative Reports.} \begin{itemize} \item \textbf{GET /admin/reports} (Admin): Query parameters might specify classId or all. Generates summary data or triggers PDF pipeline. Response includes file reference or raw JSON aggregated metrics. \end{itemize}
+
+\paragraph{File Upload (General).} \begin{itemize} \item \textbf{POST /upload} (Authenticated roles with permission): Likely for resource files (assignment resources). Multipart; returns { url } path stored in assignment resourceUrl. \end{itemize}
+
+\section{Conclusion}
+
+This project set out to design, build, and review a role based school Information Management System using a modern full stack JavaScript framework (Next.js 15) plus a relational data layer (Prisma with PostgreSQL). It needed to serve four roles (Administrator, Teacher, Student, Parent) across core daily workflows: user setup, scheduling, class management, enrollment, assignments, submissions, attendance, grades, announcements, and both summary and per student reporting with proper parent access controls.
+
+The system now delivers those linked workflows in one codebase. The relational model enforces integrity through foreign keys and composite unique keys. Simple role based checks protect endpoints.
+
+Key findings are clear. A modular system with Next.js is fast to build and avoids early microservice overhead. The Prisma schema cut duplication by pushing integrity into the database. Plain RBAC using a single role field plus route guards was enough for four distinct groups while staying easy to audit. Client side rendering worked fine for protected dashboards.
+
+Lessons learned include the value of early schema care. Adding parent linkage later was simple because names and keys were already consistent. Central role checks in middleware removed repeated scattered checks. Local file storage is fine for a first version but designing seams early makes later moves to object storage safer. Upsert style patterns (for attendance) simplified client code and avoided race conditions. A living plan file with objective links slowed scope creep since every new idea had to be tagged or deferred in writing.
+
+\section{Weaknesses}
+
+\begin{itemize} \item No Automated test coverage.  Checks rely on manual passes and database constraints. \item Local file storage lacks antivirus scanning, MIME type checks, and quota limits. \item No real time updates. Users must refresh to see new attendance or grades. \item Reporting views are basic. PDF theming and layout variety are limited. \item No full accessibility audit. Assistive tech testing is pending. \item Limited performance data. No load or stress tests and few runtime metrics. \end{itemize}
+
+\section{Future Work}
+
+\begin{itemize}  \item Real time events. Use WebSockets or server sent events for instant announcements, grade posts, and due date reminders. \item Richer reporting. Add CSV export, chart dashboards, cached snapshots, and scheduled exports.  \item Storage upgrade. Move to object storage with signed URLs, type validation, size caps, and version history. \item Stronger testing and CI. Add integration and snapshot tests plus pipeline gates on lint and tests. \item Security hardening. Add rate limits, rotate secrets, stricter cookie flags if cookies are used, optional multi factor login for admins. \item Accessibility and language support. Allow multiple languages support so system is usable for different audiences. \end{itemize}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\printbibliography
+
+\end{document}

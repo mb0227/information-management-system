@@ -52,7 +52,6 @@ export default function TeacherSidebar() {
         <Bars3Icon className="h-6 w-6 text-indigo-700" />
       </button>
 
-      {/* Sidebar */}
       <aside
         className={`
           fixed top-0 left-0 z-30 h-full w-64 bg-white border-r border-gray-200 shadow-sm
@@ -61,7 +60,6 @@ export default function TeacherSidebar() {
           md:translate-x-0 md:static md:block
         `}
       >
-        {/* Close button on mobile */}
         <div className="md:hidden flex justify-end p-4">
           <button onClick={() => setOpen(false)} aria-label="Close sidebar">
             <XMarkIcon className="h-6 w-6 text-gray-700" />

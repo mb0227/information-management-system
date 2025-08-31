@@ -69,7 +69,6 @@ export default function RegisterPage() {
     }
   };
 
-  // Password strength
   const passwordStrength = (password) => {
     let s = 0;
     if (password.length >= 8) s++;
@@ -102,7 +101,6 @@ export default function RegisterPage() {
           )}
 
           <form className="space-y-4" onSubmit={handleSubmit} autoComplete="off">
-            {/* Admin Token */}
             <div className="relative">
               <KeyIcon className="h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-emerald-400" />
               <input
@@ -115,7 +113,6 @@ export default function RegisterPage() {
                 placeholder="Admin token"
               />
             </div>
-            {/* Email */}
             <div className="relative">
               <EnvelopeIcon className="h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-indigo-400" />
               <input
@@ -128,7 +125,6 @@ export default function RegisterPage() {
                 placeholder="Email address"
               />
             </div>
-            {/* Password */}
             <div className="relative">
               <LockClosedIcon className="h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-indigo-400" />
               <input
@@ -149,7 +145,6 @@ export default function RegisterPage() {
                 {showPassword ? <EyeSlashIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
               </button>
             </div>
-            {/* Password Strength */}
             {formData.password && (
               <div className="space-y-2">
                 <div className="flex space-x-1 mb-0.5">
@@ -165,7 +160,6 @@ export default function RegisterPage() {
                 </p>
               </div>
             )}
-            {/* Confirm Password */}
             <div className="relative">
               <LockClosedIcon className="h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-indigo-400" />
               <input
@@ -195,7 +189,6 @@ export default function RegisterPage() {
                 </div>
               )}
             </div>
-            {/* Submit */}
             <button
               type="submit"
               disabled={loading}

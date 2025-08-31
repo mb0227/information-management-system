@@ -149,7 +149,6 @@ export default function TeacherAssignmentsPage() {
   );
 } 
 
-// Submissions Modal
 function AssignmentSubmissionsModal({ assignment, onClose }) {
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);

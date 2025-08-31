@@ -39,7 +39,6 @@ export default function TeacherSchedulePage() {
           return;
         }
 
-        // Flatten classes with multiple schedules into row-per-schedule
         const allRows = [];
         (data.classes || []).forEach(cls => {
           if (cls.schedules && cls.schedules.length > 0) {

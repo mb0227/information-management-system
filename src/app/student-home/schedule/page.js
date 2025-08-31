@@ -35,7 +35,6 @@ export default function StudentSchedulePage() {
     fetchSchedules();
   }, []);
 
-  // Filtering logic
   const filteredSchedules = schedules.filter((s) => {
     const term = s.term?.toLowerCase() || '';
     const course = s.className?.toLowerCase() || '';
@@ -59,7 +58,6 @@ export default function StudentSchedulePage() {
     <div className="p-4">
       <h1 className="text-2xl font-bold mb-6 text-gray-900">My Class Schedule</h1>
 
-      {/* Search bar */}
       <div className="mb-4">
         <input
           type="text"

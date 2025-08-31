@@ -24,7 +24,6 @@ export default function ManageParentsPage() {
     fetchAll();
   }, []);
 
-  // Link/unlink parent to student
   async function linkParent(studentId, parentId) {
     const res = await fetch(`/api/students/${studentId}/parent`, {
       method: 'PUT',
@@ -36,13 +35,11 @@ export default function ManageParentsPage() {
         students.map(s => s.id === studentId ? { ...s, parentId } : s)
       );
 
-      // Clear input field after link/unlink
       const ref = inputRefs.current[studentId];
       if (ref) ref.value = '';
     }
   }
 
-  // Add new parent
   async function addParent(form, setError) {
     const res = await fetch('/api/parents', {
       method: 'POST',
@@ -94,7 +91,6 @@ export default function ManageParentsPage() {
         </div>
       )}
 
-      {/* Modal for Add Parent */}
       {showAddParent && (
         <div
           className="fixed inset-0 z-40 flex items-center justify-center bg-black/30"
